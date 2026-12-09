@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Carena Yönetim</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0f1b3d;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+#top{height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;display:flex;align-items:center;gap:6px;background:#0f1b3d;color:#fff}
+.lg{font-weight:700;font-size:16px;margin-right:10px}.lg span{color:#7da2ff}#top button{border:0;background:none;color:#aebbe0;font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer}#top button.on{background:#1f5eff;color:#fff}
+#fr{height:calc(100% - 54px - env(safe-area-inset-top,0px));background:#f3f6fb;overflow:auto}iframe{width:100%;height:100%;border:0;display:none;background:#fff}iframe.on{display:block}
+#oz{display:none;max-width:1000px;margin:auto;padding:18px;color:#14213d}#oz.on{display:block}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.k{background:#fff;border-radius:14px;padding:14px;border-left:4px solid #1f5eff;box-shadow:0 1px 3px rgba(15,27,61,.08);cursor:pointer}.k small{display:block;color:#6b7690;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.k b{font-size:22px}.k i{display:block;font-style:normal;color:#6b7690;font-size:12px}
+h3{margin:18px 0 8px}.w{border-left-color:#d98a0b}.r{border-left-color:#d93a3a}.o{border-left-color:#12a150}
+#lgn{position:fixed;inset:0;background:#0f1b3d;display:none;align-items:center;justify-content:center;z-index:9}#lgn div{background:#fff;border-radius:14px;padding:22px;width:min(360px,92vw)}#lgn input{font:inherit;padding:10px;width:100%;margin:5px 0;border:1px solid #ccd;border-radius:8px}#lgn button{font:inherit;padding:10px 16px;background:#1f5eff;color:#fff;border:0;border-radius:8px;cursor:pointer;width:100%;margin-top:6px}
+@media(max-width:640px){.lg{display:none}#top button{padding:9px 8px;flex:1}}</style></head><body>
+<div id="top"><div class="lg">Carena<span>Yönetim</span></div><div id="nav" style="display:flex;gap:6px;flex:1"></div><button onclick="firebase.auth().signOut()">Çıkış</button></div>
+<div id="fr"><div id="oz"></div></div>
+<div id="lgn"><div><h3 style="margin:0 0 8px">Carena Yönetim</h3><input id="e" type="email" placeholder="E-posta"><input id="p" type="password" placeholder="Şifre"><p id="le" style="color:#d93a3a;margin:4px 0"></p><button onclick="lgn()">Giriş yap</button></div></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});
+const MODS=[{k:'ozet',n:'Özet'},{k:'finans',n:'Finans',u:'v2-finans.html'},{k:'gorevler',n:'Görevler',u:'v2-gorev.html'},{k:'teklifler',n:'Teklifler',u:'v2-teklif.html'}];
+const $=i=>document.getElementById(i),fr=$('fr'),nav=$('nav');let cur=(location.hash||'').slice(1),U=null,refs=[],D={};
+if(!MODS.some(m=>m.k===cur))cur='ozet';
+MODS.forEach(m=>{const b=document.createElement('button');b.id='b_'+m.k;b.textContent=m.n;b.onclick=()=>go(m.k);nav.appendChild(b)});
+const TL=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(n||0);
+function go(k){cur=k;history.replaceState(null,'','#'+k);MODS.forEach(m=>{$('b_'+m.k).className=m.k===k?'on':'';if(m.k==='ozet'){$('oz').className=k==='ozet'?'on':'';return}
+ let f=document.getElementById('f_'+m.k);if(m.k===k&&!f&&U){f=document.createElement('iframe');f.id='f_'+m.k;f.src=m.u;fr.appendChild(f)}if(f)f.className=m.k===k?'on':''});if(k==='ozet')draw()}
+const arr=v=>Array.isArray(v)?v.filter(Boolean):(v?Object.values(v):[]);
+function draw(){if(!U)return;const td=new Date().toISOString().slice(0,10),mo=td.slice(0,7),tx=arr(D.tx),sl=tx.filter(t=>t.sale),op=sl.filter(t=>(+t.amount||0)-(+t.col||0)>0),kal=t=>(+t.amount||0)-(+t.col||0);
+ const cari=op.reduce((q,t)=>q+kal(t),0),late=op.filter(t=>t.due&&t.due<td).reduce((q,t)=>q+kal(t),0);
+ const gm=tx.filter(t=>t.type==='gider'&&t.date.slice(0,7)===mo),gT=gm.reduce((q,t)=>q+(+t.amount||0),0),gU=gm.filter(t=>!t.paid).reduce((q,t)=>q+(+t.amount||0),0);
+ const gv=arr(D.gorevler),act=gv.filter(g=>!g.done),od=act.filter(g=>g.dueDate&&g.dueDate<td),tdy=act.filter(g=>g.dueDate===td);
+ const qs=arr(D.quotes),pen=qs.filter(q=>!q.status||q.status==='pending'),acc=qs.filter(q=>q.status==='accepted'),penT=pen.reduce((q,t)=>q+(+t.total||0),0);
+ const K=(l,v,s,c,m)=>'<div class="k '+(c||'')+'" onclick="go(\''+m+'\')"><small>'+l+'</small><b>'+v+'</b><i>'+(s||'')+'</i></div>';
+ $('oz').innerHTML='<h2 style="margin:0 0 4px">Genel özet</h2><div style="color:#6b7690;margin-bottom:14px">'+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'})+'</div>'+
+ '<h3>Finans</h3><div class="g">'+K('Cari alacak',TL(cari),op.length+' açık satış','w','finans')+K('Vadesi geçen alacak',TL(late),'','r','finans')+K('Bu ay gider',TL(gT),'','','finans')+K('Ödenmemiş gider (bu ay)',TL(gU),'','w','finans')+'</div>'+
+ '<h3>Görevler</h3><div class="g">'+K('Aktif görev',act.length,'toplam '+gv.length,'','gorevler')+K('Geciken görev',od.length,'','r','gorevler')+K('Bugün',tdy.length,'','o','gorevler')+'</div>'+
+ '<h3>Teklifler</h3><div class="g">'+K('Bekleyen teklif',pen.length,TL(penT),'w','teklifler')+K('Kabul edilen',acc.length,'','o','teklifler')+K('Toplam teklif',qs.length,'','','teklifler')+'</div>'+
+ (op.length?'<h3>Açık alacaklar</h3><div style="background:#fff;border-radius:14px;padding:6px 14px">'+op.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,8).map(t=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6"><span>'+String(t.cust||t.name).replace(/[<>&]/g,'')+(t.due?' <small style="color:#6b7690">vade '+t.due+'</small>':'')+'</span><b>'+TL(kal(t))+'</b></div>').join('')+'</div>':'')}
+function lgn(){firebase.auth().signInWithEmailAndPassword($('e').value.trim(),$('p').value).catch(e=>$('le').textContent=e.code||e.message)}
+firebase.auth().onAuthStateChanged(u=>{refs.forEach(r=>r.off());refs=[];U=u;$('lgn').style.display=u?'none':'flex';
+ if(!u){document.querySelectorAll('iframe').forEach(f=>f.remove());return}
+ const base=firebase.database().ref('users/'+u.uid);[['tx','tx'],['gorevler','gorevler'],['quotes','teklif/quotes']].forEach(([k,p])=>{const r=base.child(p);r.on('value',s=>{D[k]=s.val();if(cur==='ozet')draw()});refs.push(r)});go(cur)});
+</script></body></html>
