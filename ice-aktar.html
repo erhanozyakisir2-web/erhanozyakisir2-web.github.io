@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verileri içe aktar</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>body{font:15px system-ui;max-width:640px;margin:24px auto;padding:0 16px;color:#14213d}.c{border:1px solid #e3e8f0;border-radius:12px;padding:16px;margin:14px 0}button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #ccd;background:#fff;cursor:pointer}button.p{background:#1f5eff;color:#fff;border:0}input[type=email],input[type=password]{font:inherit;padding:9px;width:100%;margin:4px 0;border:1px solid #ccd;border-radius:8px}.ok{color:#12a150}.bad{color:#d93a3a}.m{color:#6b7690;font-size:13px}</style></head><body>
+<h2>Verileri içe aktar</h2><p class="m">Yedek dosyalarınız yalnızca bu sayfada, tarayıcınızda okunur; hiçbir yere yüklenmez. Eski programlara dokunulmaz, veriler kopyalanır.</p>
+<div id="lg" class="c" style="display:none"><b>Giriş</b><input id="e" type="email" placeholder="E-posta" autocomplete="username"><input id="p" type="password" placeholder="Şifre" autocomplete="current-password"><p id="le" class="bad"></p><button class="p" onclick="login()">Giriş yap</button></div>
+<div id="mn" style="display:none"><p class="m">Giriş: <b id="who"></b></p>
+<div class="c"><b>1. Görev Merkezi yedeği</b> (gorev-yedek.json)<br><input type="file" accept=".json" id="fg" onchange="rd('g')"><p id="sg" class="m"></p></div>
+<div class="c"><b>2. Teklif formu yedeği</b> (teklif-yedek.json)<br><input type="file" accept=".json" id="ft" onchange="rd('t')"><p id="st" class="m"></p></div>
+<div class="c"><label><input type="checkbox" id="ow"> Hedefte zaten veri varsa üzerine yaz</label><p class="m" id="ex"></p><button class="p" onclick="go()">İçe aktar</button><p id="out"></p></div></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});const $=i=>document.getElementById(i);let G=null,T=null,U=null;
+firebase.auth().onAuthStateChanged(async u=>{U=u;$('lg').style.display=u?'none':'block';$('mn').style.display=u?'block':'none';if(u){$('who').textContent=u.email;const r=firebase.database().ref('users/'+u.uid);const a=(await r.child('gorevler').get()).exists(),b=(await r.child('teklif/quotes').get()).exists();$('ex').textContent='Hedefte şu an: görevler '+(a?'VAR':'yok')+', teklifler '+(b?'VAR':'yok')+'.'}});
+async function login(){try{await firebase.auth().signInWithEmailAndPassword($('e').value.trim(),$('p').value)}catch(e){$('le').textContent=e.code||e.message}}
+function rd(k){const f=$(k=='g'?'fg':'ft').files[0];if(!f)return;const R=new FileReader();R.onload=()=>{try{const o=JSON.parse(R.result);
+ if(k=='g'){const u=Object.values(o.users||{})[0];if(!u||!u.gorevler)throw 0;G=u;$('sg').innerHTML='<span class="ok">'+u.gorevler.length+' görev, '+(u.kategoriler||[]).length+' kategori, '+(u.notlar||[]).length+' not bulundu</span>'}
+ else{let best=null;Object.values(o.carena||{}).forEach(b=>{if(b.quotes&&(!best||b.quotes.length>best.quotes.length))best=b});if(!best)throw 0;T=best;$('st').innerHTML='<span class="ok">'+best.quotes.length+' teklif, '+(best.customers||[]).length+' cari, sayaç '+(best.quote_seq||0)+' bulundu</span> (en çok teklifi olan kayıt seçildi)'}
+ }catch(e){$(k=='g'?'sg':'st').innerHTML='<span class="bad">Geçersiz dosya</span>'}};R.readAsText(f)}
+const cl=v=>JSON.parse(JSON.stringify(v));
+async function go(){if(!U)return;if(!G&&!T){$('out').innerHTML='<span class="bad">Önce en az bir dosya seçin</span>';return}
+ const r=firebase.database().ref('users/'+U.uid),ow=$('ow').checked,log=[];
+ try{
+ if(G){if((await r.child('gorevler').get()).exists()&&!ow)log.push('Görevler: hedefte veri var, atlandı');else{await r.child('gorevler').set(cl(G.gorevler));await r.child('kategoriler').set(cl(G.kategoriler||[]));await r.child('notlar').set(cl(G.notlar||[]));log.push('Görevler aktarıldı: '+G.gorevler.length+' görev, '+(G.kategoriler||[]).length+' kategori, '+(G.notlar||[]).length+' not')}}
+ if(T){if((await r.child('teklif/quotes').get()).exists()&&!ow)log.push('Teklifler: hedefte veri var, atlandı');else{await r.child('teklif/quotes').set(cl(T.quotes));await r.child('teklif/customers').set(cl(T.customers||[]));await r.child('teklif/quote_seq').set(T.quote_seq||0);log.push('Teklifler aktarıldı: '+T.quotes.length+' teklif, '+(T.customers||[]).length+' cari, sayaç '+(T.quote_seq||0))}}
+ const chk=[];if(G){const n=(await r.child('gorevler').get()).val();chk.push('Doğrulama: yeni yerde '+(n?Object.keys(n).length:0)+' görev')}
+ if(T){const n=(await r.child('teklif/quotes').get()).val();chk.push('yeni yerde '+(n?Object.keys(n).length:0)+' teklif')}
+ $('out').innerHTML='<span class="ok">'+log.join('<br>')+'<br>'+chk.join(', ')+'</span>'}catch(e){$('out').innerHTML='<span class="bad">Hata: '+(e.code||e.message)+'</span>'}}
+</script></body></html>
