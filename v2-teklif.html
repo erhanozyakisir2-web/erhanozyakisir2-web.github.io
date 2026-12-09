@@ -365,6 +365,33 @@
     .doc-bottom{flex-direction:column;}
     .totals{width:100%;}
   }
+
+  /* ===== Mobil düzen (Carena Yönetim v2) ===== */
+  @media(max-width:700px){
+    html,body{overflow-x:hidden}
+    .wrap{padding:10px;gap:12px;grid-template-columns:minmax(0,1fr)}
+    .wrap>*,.panel,.card,.paper{min-width:0;max-width:100%}
+    .card{padding:14px 12px}
+    .topbar{position:static;padding:10px;gap:8px;flex-wrap:wrap;align-items:center}
+    .topbar .spacer{display:none}
+    .topbar .brand{flex:1 1 auto;min-width:0}
+    .topbar .brand-logo{width:34px;height:34px}
+    .topbar .brand h1{font-size:16px}
+    .topbar .seg{flex:0 0 auto}
+    .topbar .seg button{padding:7px 10px;font-size:12px}
+    .top-actions{flex:1 1 100%;display:grid;grid-template-columns:1.4fr 1fr 1.2fr auto;gap:6px}
+    .top-actions .btn{padding:10px 6px;font-size:12.5px;justify-content:center;white-space:nowrap}
+    .grid3{grid-template-columns:1fr 1fr}
+    .grid3>:first-child{grid-column:1/-1}
+    .cari-bar{grid-template-columns:1fr}
+    .vat-row{grid-template-columns:1fr 80px}
+    .field,.grid2>*,.grid3>*{min-width:0}
+    .grid2,.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .field input,.field select,.field textarea{width:100%;min-width:0}
+    input,select,textarea{font-size:16px}
+    .paper{padding:6mm 4mm;overflow-x:auto}
+    .toast{bottom:16px;max-width:90vw}
+  }
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;}
   }

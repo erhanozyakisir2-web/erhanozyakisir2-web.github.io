@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Carena Yönetim</title>
+<link rel="manifest" href="v2-manifest.json"><meta name="theme-color" content="#0f1b3d"><link rel="apple-touch-icon" href="v2-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Carena"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0f1b3d;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 #top{height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;display:flex;align-items:center;gap:6px;background:#0f1b3d;color:#fff}
@@ -8,8 +9,11 @@
 .k{background:#fff;border-radius:14px;padding:14px;border-left:4px solid #1f5eff;box-shadow:0 1px 3px rgba(15,27,61,.08);cursor:pointer}.k small{display:block;color:#6b7690;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.k b{font-size:22px}.k i{display:block;font-style:normal;color:#6b7690;font-size:12px}
 h3{margin:18px 0 8px}.w{border-left-color:#d98a0b}.r{border-left-color:#d93a3a}.o{border-left-color:#12a150}
 #lgn{position:fixed;inset:0;background:#0f1b3d;display:none;align-items:center;justify-content:center;z-index:9}#lgn div{background:#fff;border-radius:14px;padding:22px;width:min(360px,92vw)}#lgn input{font:inherit;padding:10px;width:100%;margin:5px 0;border:1px solid #ccd;border-radius:8px}#lgn button{font:inherit;padding:10px 16px;background:#1f5eff;color:#fff;border:0;border-radius:8px;cursor:pointer;width:100%;margin-top:6px}
-@media(max-width:640px){.lg{display:none}#top button{padding:9px 8px;flex:1}}</style></head><body>
-<div id="top"><div class="lg">Carena<span>Yönetim</span></div><div id="nav" style="display:flex;gap:6px;flex:1"></div><button onclick="firebase.auth().signOut()">Çıkış</button></div>
+#lgn input{font-size:16px}#top .cik{color:#7f8db3;font-size:13px;padding:9px 10px}
+@media(max-width:640px){.lg{display:none}#top{padding-left:8px;padding-right:8px;gap:2px}#top button{padding:9px 4px;flex:1;font-size:13.5px}#top .cik{flex:0 0 auto;padding:9px 8px;font-size:12px}
+#oz{padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}#oz h2{font-size:20px}h3{margin:16px 0 8px;font-size:15px}
+.g{grid-template-columns:1fr 1fr;gap:9px}.k{padding:11px 11px}.k b{font-size:18px;display:block;overflow:hidden;text-overflow:ellipsis}.k small{font-size:10.5px}}</style></head><body>
+<div id="top"><div class="lg">Carena<span>Yönetim</span></div><div id="nav" style="display:flex;gap:6px;flex:1"></div><button class="cik" onclick="firebase.auth().signOut()">Çıkış</button></div>
 <div id="fr"><div id="oz"></div></div>
 <div id="lgn"><div><h3 style="margin:0 0 8px">Carena Yönetim</h3><input id="e" type="email" placeholder="E-posta"><input id="p" type="password" placeholder="Şifre"><p id="le" style="color:#d93a3a;margin:4px 0"></p><button onclick="lgn()">Giriş yap</button></div></div>
 <script>
@@ -37,4 +41,5 @@ function lgn(){firebase.auth().signInWithEmailAndPassword($('e').value.trim(),$(
 firebase.auth().onAuthStateChanged(u=>{refs.forEach(r=>r.off());refs=[];U=u;$('lgn').style.display=u?'none':'flex';
  if(!u){document.querySelectorAll('iframe').forEach(f=>f.remove());return}
  const base=firebase.database().ref('users/'+u.uid);[['tx','tx'],['gorevler','gorevler'],['quotes','teklif/quotes']].forEach(([k,p])=>{const r=base.child(p);r.on('value',s=>{D[k]=s.val();if(cur==='ozet')draw()});refs.push(r)});go(cur)});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('v2-sw.js').catch(()=>{}));
 </script></body></html>
