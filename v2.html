@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Carena Yönetim</title>
 <link rel="manifest" href="v2-manifest.json"><meta name="theme-color" content="#0f1b3d"><link rel="apple-touch-icon" href="v2-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Carena"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0f1b3d;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 #top{height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;display:flex;align-items:center;gap:6px;background:#0f1b3d;color:#fff}
 .lg{font-weight:700;font-size:16px;margin-right:10px}.lg span{color:#7da2ff}#top button{border:0;background:none;color:#aebbe0;font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer}#top button.on{background:#1f5eff;color:#fff}
@@ -10,15 +10,15 @@
 h3{margin:18px 0 8px}.w{border-left-color:#d98a0b}.r{border-left-color:#d93a3a}.o{border-left-color:#12a150}
 #lgn{position:fixed;inset:0;background:#0f1b3d;display:none;align-items:center;justify-content:center;z-index:9}#lgn div{background:#fff;border-radius:14px;padding:22px;width:min(360px,92vw)}#lgn input{font:inherit;padding:10px;width:100%;margin:5px 0;border:1px solid #ccd;border-radius:8px}#lgn button{font:inherit;padding:10px 16px;background:#1f5eff;color:#fff;border:0;border-radius:8px;cursor:pointer;width:100%;margin-top:6px}
 #lgn input{font-size:16px}#top .cik{color:#7f8db3;font-size:13px;padding:9px 10px}
-@media(max-width:640px){.lg{display:none}#top{padding-left:8px;padding-right:8px;gap:2px}#top button{padding:9px 4px;flex:1;font-size:13.5px}#top .cik{flex:0 0 auto;padding:9px 8px;font-size:12px}
+@media(max-width:640px){.lg{display:none}#top{padding-left:8px;padding-right:8px;gap:2px}#top button{padding:9px 2px;flex:1;font-size:12.5px}#top .cik{flex:0 0 auto;padding:9px 8px;font-size:12px}
 #oz{padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}#oz h2{font-size:20px}h3{margin:16px 0 8px;font-size:15px}
 .g{grid-template-columns:1fr 1fr;gap:9px}.k{padding:11px 11px}.k b{font-size:18px;display:block;overflow:hidden;text-overflow:ellipsis}.k small{font-size:10.5px}}</style></head><body>
-<div id="top"><div class="lg">Carena<span>Yönetim</span></div><div id="nav" style="display:flex;gap:6px;flex:1"></div><button class="cik" onclick="firebase.auth().signOut()">Çıkış</button></div>
+<div id="top"><div class="lg">Carena<span>Yönetim</span></div><div id="nav" style="display:flex;gap:6px;flex:1"></div><button class="cik" id="bell" onclick="pushOn()" title="Bildirimler">🔔</button><button class="cik" onclick="firebase.auth().signOut()">Çıkış</button></div>
 <div id="fr"><div id="oz"></div></div>
 <div id="lgn"><div><h3 style="margin:0 0 8px">Carena Yönetim</h3><input id="e" type="email" placeholder="E-posta"><input id="p" type="password" placeholder="Şifre"><p id="le" style="color:#d93a3a;margin:4px 0"></p><button onclick="lgn()">Giriş yap</button></div></div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});
-const MODS=[{k:'ozet',n:'Özet'},{k:'finans',n:'Finans',u:'v2-finans.html'},{k:'gorevler',n:'Görevler',u:'v2-gorev.html'},{k:'teklifler',n:'Teklifler',u:'v2-teklif.html'}];
+const MODS=[{k:'ozet',n:'Özet'},{k:'finans',n:'Finans',u:'v2-finans.html'},{k:'gorevler',n:'Görevler',u:'v2-gorev.html'},{k:'teklifler',n:'Teklifler',u:'v2-teklif.html'},{k:'borclar',n:'Borçlar',u:'v2-borc.html'}];
 const $=i=>document.getElementById(i),fr=$('fr'),nav=$('nav');let cur=(location.hash||'').slice(1),U=null,refs=[],D={};
 if(!MODS.some(m=>m.k===cur))cur='ozet';
 MODS.forEach(m=>{const b=document.createElement('button');b.id='b_'+m.k;b.textContent=m.n;b.onclick=()=>go(m.k);nav.appendChild(b)});
@@ -27,19 +27,53 @@ function go(k){cur=k;history.replaceState(null,'','#'+k);MODS.forEach(m=>{$('b_'
  let f=document.getElementById('f_'+m.k);if(m.k===k&&!f&&U){f=document.createElement('iframe');f.id='f_'+m.k;f.src=m.u;fr.appendChild(f)}if(f)f.className=m.k===k?'on':''});if(k==='ozet')draw()}
 const arr=v=>Array.isArray(v)?v.filter(Boolean):(v?Object.values(v):[]);
 function draw(){if(!U)return;const td=new Date().toISOString().slice(0,10),mo=td.slice(0,7),tx=arr(D.tx),sl=tx.filter(t=>t.sale),op=sl.filter(t=>(+t.amount||0)-(+t.col||0)>0),kal=t=>(+t.amount||0)-(+t.col||0);
- const cari=op.reduce((q,t)=>q+kal(t),0),late=op.filter(t=>t.due&&t.due<td).reduce((q,t)=>q+kal(t),0);
+ const cm={};sl.forEach(t=>{const c=cm[t.cust||t.name]=cm[t.cust||t.name]||{g:0,l:0,p:0,d:''};if(kal(t)>0){c.g+=kal(t);if(t.due&&t.due<td)c.l+=kal(t);if(t.due&&(!c.d||t.due<c.d))c.d=t.due}});tx.filter(t=>t.type==='tahsilat').forEach(p=>{const c=cm[p.cust]=cm[p.cust]||{g:0,l:0,p:0,d:''};c.p+=+p.amount||0});
+ const cl=Object.entries(cm).map(([n,c])=>({n,net:c.g-c.p,l:Math.max(0,c.l-c.p),d:c.d})).filter(c=>c.net>0.004),cari=cl.reduce((q,c)=>q+c.net,0),late=cl.reduce((q,c)=>q+c.l,0);
  const gm=tx.filter(t=>t.type==='gider'&&t.date.slice(0,7)===mo),gT=gm.reduce((q,t)=>q+(+t.amount||0),0),gU=gm.filter(t=>!t.paid).reduce((q,t)=>q+(+t.amount||0),0);
  const gv=arr(D.gorevler),act=gv.filter(g=>!g.done),od=act.filter(g=>g.dueDate&&g.dueDate<td),tdy=act.filter(g=>g.dueDate===td);
  const qs=arr(D.quotes),pen=qs.filter(q=>!q.status||q.status==='pending'),acc=qs.filter(q=>q.status==='accepted'),penT=pen.reduce((q,t)=>q+(+t.total||0),0);
+ const bd=arr(D.borc),bGr=D.bgrp||{},pays=d=>arr(d.pay),bRest=d=>Math.max(0,(+d.total||0)-pays(d).reduce((q,p)=>q+(+p.amount||0),0)),bo=bd.filter(d=>bRest(d)>0),bT=bo.reduce((q,d)=>q+bRest(d),0),bL=bo.filter(d=>d.due&&d.due<td).reduce((q,d)=>q+bRest(d),0),bM=bd.reduce((q,d)=>q+pays(d).filter(p=>(p.date||'').slice(0,7)===mo).reduce((z,p)=>z+(+p.amount||0),0),0);
+ const bg=Object.values(bGr).filter(Boolean).sort((a,b)=>(a.order||0)-(b.order||0)).map(g=>{const q=bo.filter(d=>d.group===g.id);return{n:String(g.name).replace(/[<>&]/g,''),c:/^#[0-9a-f]{6}$/i.test(g.color)?g.color:'#6b7690',k:q.length,t:q.reduce((z,d)=>z+bRest(d),0)}}).filter(g=>g.k);
  const K=(l,v,s,c,m)=>'<div class="k '+(c||'')+'" onclick="go(\''+m+'\')"><small>'+l+'</small><b>'+v+'</b><i>'+(s||'')+'</i></div>';
  $('oz').innerHTML='<h2 style="margin:0 0 4px">Genel özet</h2><div style="color:#6b7690;margin-bottom:14px">'+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'})+'</div>'+
  '<h3>Finans</h3><div class="g">'+K('Cari alacak',TL(cari),op.length+' açık satış','w','finans')+K('Vadesi geçen alacak',TL(late),'','r','finans')+K('Bu ay gider',TL(gT),'','','finans')+K('Ödenmemiş gider (bu ay)',TL(gU),'','w','finans')+'</div>'+
  '<h3>Görevler</h3><div class="g">'+K('Aktif görev',act.length,'toplam '+gv.length,'','gorevler')+K('Geciken görev',od.length,'','r','gorevler')+K('Bugün',tdy.length,'','o','gorevler')+'</div>'+
  '<h3>Teklifler</h3><div class="g">'+K('Bekleyen teklif',pen.length,TL(penT),'w','teklifler')+K('Kabul edilen',acc.length,'','o','teklifler')+K('Toplam teklif',qs.length,'','','teklifler')+'</div>'+
- (op.length?'<h3>Açık alacaklar</h3><div style="background:#fff;border-radius:14px;padding:6px 14px">'+op.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,8).map(t=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6"><span>'+String(t.cust||t.name).replace(/[<>&]/g,'')+(t.due?' <small style="color:#6b7690">vade '+t.due+'</small>':'')+'</span><b>'+TL(kal(t))+'</b></div>').join('')+'</div>':'')}
+ '<h3>Borçlar</h3><div class="g">'+K('Toplam borç',TL(bT),bo.length+' açık borç','r','borclar')+K('Vadesi geçen borç',TL(bL),'','w','borclar')+K('Bu ay ödenen borç',TL(bM),'','o','borclar')+'</div>'+
+ (bo.length?'<div style="background:#fff;border-radius:14px;padding:6px 14px;margin-top:2px">'+bg.map(g=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+g.c+';margin-right:7px"></span>'+g.n+' <small style="color:#6b7690">'+g.k+' borç</small></span><b>'+TL(g.t)+'</b></div>').join('')+'</div>':'')+
+ (cl.length?'<h3>Açık alacaklar (müşteri bazında)</h3><div style="background:#fff;border-radius:14px;padding:6px 14px">'+cl.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')).slice(0,8).map(t=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6"><span>'+String(t.n).replace(/[<>&]/g,'')+(t.d?' <small style="color:#6b7690">vade '+t.d+'</small>':'')+'</span><b>'+TL(t.net)+'</b></div>').join('')+'</div>':'')}
 function lgn(){firebase.auth().signInWithEmailAndPassword($('e').value.trim(),$('p').value).catch(e=>$('le').textContent=e.code||e.message)}
 firebase.auth().onAuthStateChanged(u=>{refs.forEach(r=>r.off());refs=[];U=u;$('lgn').style.display=u?'none':'flex';
  if(!u){document.querySelectorAll('iframe').forEach(f=>f.remove());return}
- const base=firebase.database().ref('users/'+u.uid);[['tx','tx'],['gorevler','gorevler'],['quotes','teklif/quotes']].forEach(([k,p])=>{const r=base.child(p);r.on('value',s=>{D[k]=s.val();if(cur==='ozet')draw()});refs.push(r)});go(cur)});
+ const base=firebase.database().ref('users/'+u.uid);[['tx','tx'],['gorevler','gorevler'],['quotes','teklif/quotes'],['borc','borc/debts'],['bgrp','borc/groups']].forEach(([k,p])=>{const r=base.child(p);r.on('value',s=>{D[k]=s.val();if(cur==='ozet')draw()});refs.push(r)});go(cur)});
+/* ===== Telefon bildirimleri (FCM) ===== */
+const VAPID='@@VAPID@@';
+const pushOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function pushState(){return !pushOK()?'yok':Notification.permission==='granted'&&ls.g('pushTok')?'acik':Notification.permission==='denied'?'red':'kapali'}
+function bellUpdate(){const b=$('bell'),st=pushState();if(!b)return;if(VAPID.indexOf('@@')===0){b.style.display='none';const q=$('pbar');if(q)q.remove();return}b.style.display='';b.textContent=st==='acik'?'🔔':'🔕';b.title=st==='acik'?'Bildirimler açık':'Bildirimleri aç';b.style.opacity=st==='acik'?1:.75;
+ const o=$('oz'),old=$('pbar');if(old)old.remove();if(!o||st==='acik'||ls.g('pushHide')==='1'||cur!=='ozet')return;
+ const d=document.createElement('div');d.id='pbar';d.style.cssText='background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:11px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+ d.innerHTML='<span style="flex:1;min-width:200px;font-size:13px">🔔 Fatura son ödeme günü, görev, borç ve alacak hatırlatmalarını <b>telefonunuza bildirim</b> olarak alın.</span><button onclick="pushOn()" style="background:#1f5eff;color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer">Bildirimleri aç</button><button onclick="ls.s(\'pushHide\',\'1\');bellUpdate()" style="background:none;border:0;color:#6b7690;cursor:pointer;font-size:18px" title="Gizle">×</button>';
+ o.insertBefore(d,o.firstChild)}
+function note(m){let t=$('tst');if(!t){t=document.createElement('div');t.id='tst';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;z-index:99;max-width:90vw;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>t.style.display='none',5000)}
+async function pushOn(){
+ try{
+  if(!pushOK()){note(isIOS&&!standalone?'iPhone’da bildirim için önce uygulamayı ana ekrana ekleyin (Paylaş → Ana Ekrana Ekle), oradan açın.':'Bu tarayıcı bildirimleri desteklemiyor.');return}
+  if(isIOS&&!standalone){note('iPhone’da bildirim için uygulamayı ana ekrana ekleyip oradan açın (Paylaş → Ana Ekrana Ekle).');return}
+  if(!U){note('Önce giriş yapın');return}
+  if(VAPID.indexOf('@@')===0){note('Bildirim anahtarı henüz eklenmedi (kurulum tamamlanmamış).');return}
+  if(Notification.permission==='denied'){note('Bildirim izni kapalı. Telefon ayarlarından bu uygulamaya bildirim iznini açın.');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){note('Bildirim izni verilmedi');bellUpdate();return}
+  const reg=await navigator.serviceWorker.ready,m=firebase.messaging(),tok=await m.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(!tok)throw new Error('Anahtar alınamadı');
+  const key=tok.replace(/[^\w-]/g,'_');
+  await firebase.database().ref('users/'+U.uid+'/push/tokens/'+key).set({token:tok,at:Date.now(),ua:navigator.userAgent.slice(0,90)});
+  ls.s('pushTok',key);bellUpdate();
+  reg.showNotification('Carena Yönetim',{body:'Bildirimler açıldı. Hatırlatmalar bu telefona gelecek.',icon:'v2-icon-192.png'});
+ }catch(e){note('Bildirim açılamadı: '+(e&&e.message||e))}}
+{const _d=draw;draw=function(){_d();bellUpdate()};const _g=go;go=function(k){_g(k);bellUpdate()}}
+addEventListener('load',()=>setTimeout(bellUpdate,600));
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('v2-sw.js').catch(()=>{}));
 </script></body></html>
