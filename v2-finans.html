@@ -412,7 +412,7 @@ function saveS(id){const c=$('#s_c').value.trim(),a=+$('#s_a').value,s=$('#s_s')
 
 /* ===== Cari detay, cari tahsilat, hesap ekstresi ===== */
 const cl=t=>Array.isArray(t.cols)?t.cols:Object.values(t.cols||{}),colSum=t=>cl(t).reduce((q,x)=>q+(+x.amount||0),0),r2=n=>Math.round(n*100)/100,cSales=c=>sales().filter(t=>t.cust===c),enc=encodeURIComponent;
-let curC='';window.showAllC=false;
+let curC='';window.showAllC=false;window.debtOnly=false;
 function addCol(t,a,d,note,grp){t.cols=[...cl(t),{id:uid(),grp:grp||uid(),date:d,amount:a,note:note||''}];t.col=r2(Math.min(+t.amount,(+t.col||0)+a));t.paid=kal(t)<=0}
 const _tog2=tog;tog=function(id){const t=S.tx.find(x=>x.id===id);if(t&&t.sale){if(!t.paid){const k=kal(t);if(k>0)addCol(t,k,TOD(),'Tamamı tahsil edildi');t.col=+t.amount;t.paid=true}else{t.paid=false;t.col=0;delete t.cols}save();render()}else _tog2(id)};
 const _saveS=saveS;saveS=function(id){const old=id&&S.tx.find(x=>x.id===id),oc=old?cl(old).slice():[];_saveS(id);if(id){const t=S.tx.find(x=>x.id===id);if(t){let c=oc,sm=c.reduce((q,x)=>q+(+x.amount||0),0);while(c.length&&sm>(+t.col||0)+0.004)sm-=+c.pop().amount||0;if(c.length)t.cols=c;else delete t.cols;save();render()}}};
@@ -487,14 +487,16 @@ function cariPage(){const c=curC,e=enc(c),ss=cSales(c),td=TOD();if(!ss.length&&!
  <div class="card sc"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Cari hareketler (ekstre)</h3><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="b p" onclick="ekM()">📄 Ekstre PDF / Paylaş</button><button class="b" onclick="cariCopy()">📋 Metin olarak kopyala</button></span></div><table style="margin-top:8px"><tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th class="n">Borç (satış)</th><th class="n">Tahsilat</th><th class="n">Bakiye</th><th></th></tr>${ev.map(x=>`<tr><td>${fd(x.d)}</td><td><span class="tag ${x.o?'t1':'t0'}">${x.k}</span></td><td>${esc(x.desc)}</td><td class="n">${x.debit?TL(x.debit):''}</td><td class="n ok">${x.credit?TL(x.credit):''}</td><td class="n"><b class="${x.bal>0?'warn':'ok'}">${TL(x.bal)}</b></td><td>${x.cp?`<button class="b d" onclick="delCp('${x.cp}')">Sil</button>`:x.sid?(x.rc?`<button class="b" onclick="showR('${x.sid}')">📎 ${x.rc}</button> `:'')+`<button class="b" onclick="saleForm('${x.sid}')">Düzenle</button>`:x.grp?`<button class="b d" onclick="delGrp('${x.grp}')">Sil</button>`:''}</td></tr>`).join('')}</table></div>`}
 function sal(){const all=sales(),td=TOD(),open=all.filter(t=>kal(t)>0).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),ms=all.filter(t=>t.date.slice(0,7)===cur).sort((a,b)=>b.date.localeCompare(a.date));
  const tot=open.reduce((q,t)=>q+kal(t),0),odT=open.filter(t=>t.due&&t.due<td).reduce((q,t)=>q+kal(t),0),by={};
- open.forEach(t=>{const b=by[t.cust]=by[t.cust]||{k:0,n:0};b.k+=kal(t);b.n++});if(window.showAllC)sales().forEach(t=>{if(!by[t.cust])by[t.cust]={k:0,n:0}});const BA=allBal();Object.keys(BA).forEach(c=>{if(!by[c]&&BA[c].P>0)by[c]={k:0,n:0}});Object.keys(by).forEach(c=>{const b=BA[c];if(b){by[c].k=b.rest;by[c].late=b.late}});const cs=Object.entries(by).filter(([c,b])=>b.k!==0||window.showAllC).sort((a,b)=>b[1].k-a[1].k);
+ open.forEach(t=>{const b=by[t.cust]=by[t.cust]||{k:0,n:0};b.k+=kal(t);b.n++});if(!window.debtOnly)sales().forEach(t=>{if(!by[t.cust])by[t.cust]={k:0,n:0}});const BA=allBal();Object.keys(BA).forEach(c=>{if(!by[c]&&BA[c].P>0)by[c]={k:0,n:0}});Object.keys(by).forEach(c=>{const b=BA[c];if(b){by[c].k=b.rest;by[c].late=b.late}});const cs=Object.entries(by).filter(([c,b])=>window.debtOnly?b.k>0.004:true).sort((a,b)=>b[1].k-a[1].k);
  const row=t=>{const k=kal(t),late=t.due&&t.due<td&&k>0,dy=late?Math.floor((new Date(td)-new Date(t.due))/864e5):0;return`<tr><td><b style="cursor:pointer" onclick="cariOpen('${enc(t.cust)}')">${esc(t.cust)}</b></td><td>${esc(t.name)}</td><td>${fd(t.date)}</td><td>${t.due?fd(t.due)+(late?` <span class="chip c3">${dy} gün gecikti</span>`:''):'<span class="mut">—</span>'}</td><td class="n">${TL(t.amount)}</td><td class="n ok">${TL(t.col||0)}</td><td class="n"><b class="${k?'warn':'ok'}">${TL(k)}</b></td><td>${(t.receipts||[]).length?`<button class="b" onclick="showR('${t.id}')">📎 ${t.receipts.length}</button> `:''}${k?`<button class="b p" onclick="collect('${t.id}')">Tahsilat al</button> `:''}<button class="b" onclick="saleForm('${t.id}')">Düzenle</button></td></tr>`};
+ const dbt=t=>!window.debtOnly||(by[t.cust]&&by[t.cust].k>0.004),openL=open.filter(dbt),msL=ms.filter(t=>!window.debtOnly||(kal(t)>0&&dbt(t)));
  const hd='<tr><th>Müşteri</th><th>Açıklama</th><th>Satış</th><th>Vade</th><th class="n">Tutar</th><th class="n">Tahsil</th><th class="n">Kalan</th><th></th></tr>';
  return `<div class="bar"><h2 style="text-align:left">Satışlar ve Cari Alacaklar</h2><span style="flex:1"></span><button class="b p" onclick="saleForm()">+ Yeni satış</button></div>
+ <div class="bar" style="margin-top:-2px"><span class="mut">Göster:</span><button class="b ${!window.debtOnly?'p':''}" onclick="debtOnly=false;render()">Tüm müşteriler</button><button class="b ${window.debtOnly?'p':''}" onclick="debtOnly=true;render()">Sadece borcu olanlar</button></div>
  <div class="grid"><div class="card"><div class="k">Toplam cari alacak</div><div class="v warn">${TL(cs.reduce((q,[c,b])=>q+Math.max(0,b.k),0))}</div><div class="mut" style="font-size:12px">${open.length} açık satış · ${cs.filter(([c,b])=>b.k>0).length} müşteri</div></div><div class="card"><div class="k">Vadesi geçen</div><div class="v bad">${TL(cs.reduce((q,[c,b])=>q+(b.late||0),0))}</div></div><div class="card"><div class="k">${MN[+cur.slice(5)-1]} satışları</div><div class="v">${TL(ms.reduce((q,t)=>q+ +t.amount,0))}</div></div><div class="card"><div class="k">Bu satışlardan tahsil edilen</div><div class="v ok">${TL(ms.reduce((q,t)=>q+(+t.col||0),0))}</div></div></div>
- <div class="card sc" style="margin-bottom:12px"><h3>Müşteri bakiyeleri (kim ne kadar borçlu)</h3>${cs.length?`<table><tr><th>Müşteri (hareketler için tıklayın)</th><th class="n">Açık satış</th><th class="n">Kalan borç</th><th></th></tr>${cs.map(([c,b])=>`<tr style="cursor:pointer" onclick="cariOpen('${enc(c)}')"><td><b>${esc(c)}</b> <span class="mut">›</span></td><td class="n">${b.n}</td><td class="n"><b class="${b.k>0?'warn':'ok'}">${b.k<0?'Avans '+TL(-b.k):TL(b.k)}</b></td><td><button class="b p" onclick="event.stopPropagation();cariCol('${enc(c)}')">Tahsilat al</button></td></tr>`).join('')}</table><p style="margin:8px 0 0"><button class="b" onclick="showAllC=!showAllC;render()">${window.showAllC?'Sadece borcu olanları göster':'Borcu kapanmış müşterileri de göster'}</button></p>`:'<div class="empty">Cari alacak yok 🎉</div>'}</div>
- <div class="card sc" style="margin-bottom:12px"><h3>Açık alacaklar (vade sırasına göre)</h3>${open.length?`<table>${hd}${open.map(row).join('')}</table>`:'<div class="empty">Açık alacak yok</div>'}</div>
- ${monthBar()}<div class="card sc"><h3>${mLabel(cur)} satışları</h3>${ms.length?`<table>${hd.replace('<th></th>','<th>Durum</th>')}${ms.map(t=>{const[l,c]=stTag(t);return row(t).replace(/<td>(<button.*)<\/td><\/tr>$/,`<td><span class="tag ${c}">${l}</span> $1</td></tr>`)}).join('')}</table>`:'<div class="empty">Bu ay satış yok</div>'}</div>`}
+ <div class="card sc" style="margin-bottom:12px"><h3>Müşteri bakiyeleri (kim ne kadar borçlu)</h3>${cs.length?`<table><tr><th>Müşteri (hareketler için tıklayın)</th><th class="n">Açık satış</th><th class="n">Kalan borç</th><th></th></tr>${cs.map(([c,b])=>`<tr style="cursor:pointer" onclick="cariOpen('${enc(c)}')"><td><b>${esc(c)}</b> <span class="mut">›</span></td><td class="n">${b.n}</td><td class="n"><b class="${b.k>0?'warn':'ok'}">${b.k<0?'Avans '+TL(-b.k):TL(b.k)}</b></td><td><button class="b p" onclick="event.stopPropagation();cariCol('${enc(c)}')">Tahsilat al</button></td></tr>`).join('')}</table>`:'<div class="empty">Cari alacak yok 🎉</div>'}</div>
+ <div class="card sc" style="margin-bottom:12px"><h3>Açık alacaklar (vade sırasına göre)</h3>${openL.length?`<table>${hd}${openL.map(row).join('')}</table>`:'<div class="empty">Açık alacak yok</div>'}</div>
+ ${monthBar()}<div class="card sc"><h3>${mLabel(cur)} satışları</h3>${msL.length?`<table>${hd.replace('<th></th>','<th>Durum</th>')}${msL.map(t=>{const[l,c]=stTag(t);return row(t).replace(/<td>(<button.*)<\/td><\/tr>$/,`<td><span class="tag ${c}">${l}</span> $1</td></tr>`)}).join('')}</table>`:'<div class="empty">Bu ay satış yok</div>'}</div>`}
 const _dash2=dash;dash=function(){const h=_dash2(),o=sales().filter(t=>kal(t)>0),td=TOD(),BA=Object.values(allBal()),tot=BA.reduce((q,b)=>q+Math.max(0,b.rest),0),od=BA.reduce((q,b)=>q+b.late,0);
  return h.replace('<div class="row2">',`<div class="grid"><div class="card" style="cursor:pointer;border-left-color:var(--warn)" onclick="view='sal';render()"><div class="k">Cari alacak (toplam)</div><div class="v warn">${TL(tot)}</div><div class="mut" style="font-size:12px">${o.length} açık satış · detay için tıklayın</div></div><div class="card" style="border-left-color:var(--bad)"><div class="k">Vadesi geçen alacak</div><div class="v bad">${TL(od)}</div></div></div><div class="row2">`)};
 let repM=new Date().getMonth()+1;const _rep=rep;
@@ -510,4 +512,70 @@ rep=function(){const yp=year+'',pre=repM?yp+'-'+P2(repM):yp,a=S.tx.filter(t=>t.d
  <div class="row2"><div class="card"><div class="sum2"><span>Gelirler</span><span class="ok">${TL(I)}</span></div>${grp(gi)}</div><div class="card"><div class="sum2"><span>Giderler</span><span class="bad">${TL(G)}</span></div>${grp(gg)}</div></div>
  <details class="card" style="margin-top:12px"><summary style="border:0"><b>Yıllık tablo, trend ve karşılaştırma grafikleri</b><span class="mut">aç / kapat</span></summary>${_rep()}</details>`};
 init();
-</script></body></html>
+</script><style id="pro-ui">
+/* ===== Okuması rahat, profesyonel liste & rapor görünümü (ÖNİZLEME) ===== */
+:root{--soft:#f7f9fd;--line:#edf0f6;--gtx:#0e7a45;--gbg:#e6f6ed;--rtx:#b4332f;--rbg:#fdecec;--wtx:#9a6200;--wbg:#fff3dc;--ntx:#51607f;--nbg:#eef1f7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--soft:#111a2e;--line:#212c45;--gtx:#5fe0a0;--gbg:rgba(62,207,128,.14);--rtx:#ff8d8d;--rbg:rgba(255,107,107,.14);--wtx:#f5c46b;--wbg:rgba(240,176,74,.14);--ntx:#a9b5d1;--nbg:rgba(255,255,255,.07)}}
+.pl{font-size:15px;font-variant-numeric:tabular-nums}
+.pg{background:var(--card);border:1px solid var(--bd);border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:var(--sh)}
+.pg-h{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pg-h .dot{width:12px;height:12px;margin:0}.pg-h b{font-size:15.5px;letter-spacing:-.01em}.pg-h .ct{color:var(--mut);font-size:13px}
+.pg-h .tt{margin-left:auto;font-weight:700;font-size:16px}
+.pr{display:grid;grid-template-columns:54px minmax(180px,1.6fr) minmax(110px,.9fr) 92px 140px 108px 74px 84px;gap:0 14px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);min-height:62px}
+.pr:last-child{border-bottom:0}.pr:hover{background:var(--soft)}
+.pr .dd{display:flex;flex-direction:column;align-items:center;line-height:1.1;background:var(--nbg);border-radius:10px;padding:6px 0;width:48px}
+.pr .dd b{font-size:17px}.pr .dd small{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.pr .nm b{font-weight:600;font-size:15px;display:block}.pr .nm small{color:var(--mut);font-size:12.5px}
+.pr .ins{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .du{font-size:13.5px}.pr .du .lb{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.pr .am{text-align:right;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:600;border:0;line-height:1.2;white-space:nowrap}
+.pill.ok{background:var(--gbg);color:var(--gtx)}.pill.no{background:var(--rbg);color:var(--rtx);cursor:pointer}.pill.ok{cursor:pointer}.pill.wt{background:var(--wbg);color:var(--wtx)}
+.pr .ac{display:flex;gap:6px;justify-content:flex-end}
+.ib{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ib:hover{background:var(--soft)}
+.pgh{display:grid;grid-template-columns:54px minmax(180px,1.6fr) minmax(110px,.9fr) 92px 140px 108px 74px 84px;gap:0 14px;padding:0 20px 8px;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.pgh span:nth-child(5){text-align:right}
+@media(max-width:860px){.pgh{display:none}.pr{grid-template-columns:48px 1fr auto;gap:4px 12px;padding:14px 16px}.pr .ins{grid-column:2;grid-row:2}.pr .du{grid-column:2;grid-row:3}.pr .am{grid-column:3;grid-row:1}.pr .st{grid-column:3;grid-row:2;justify-self:end}.pr .rc{display:none}.pr .ac{grid-column:3;grid-row:3}.pr .dd{grid-row:1/4}}
+/* Raporlar: Gelirler / Giderler */
+.grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.row2{align-items:start}.row2>.card{padding:0;overflow:hidden;border-radius:16px}
+.row2>.card>.sum2{margin:0;padding:16px 20px;font-size:17px;background:var(--soft);border-bottom:1px solid var(--line)}
+.row2>.card>details{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:0 20px}
+.row2>.card>details:last-child{border-bottom:0}
+details>summary{padding:15px 0!important;border-bottom:0!important;font-size:15px}
+details[open]>summary{border-bottom:1px solid var(--line)!important}
+details>summary .dot{width:11px;height:11px}
+.it{display:flex!important;gap:12px;align-items:center;padding:13px 4px 13px 4px!important;border-bottom:1px solid var(--line)!important;font-size:14.5px!important}
+.it:last-child{border-bottom:0!important}.it:hover{background:var(--soft)}
+.it>.mut:first-child{background:var(--nbg);border-radius:8px;padding:4px 0;width:46px;flex:none;text-align:center;font-size:12.5px;font-weight:600}
+.it .nm{font-weight:600}.it .nm .mut{font-weight:400;display:block;font-size:12.5px}
+.it>b{min-width:112px;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.it .tag{font-size:12.5px;padding:4px 11px}.t1{background:var(--gbg)!important;color:var(--gtx)!important}.t0{background:var(--rbg)!important;color:var(--rtx)!important}
+.it .b{padding:5px 9px;font-size:13px;border-radius:9px}
+.mcs .mc{padding:10px 2px;border-radius:12px}.mcs .mc.on{box-shadow:0 0 0 2px var(--pri) inset}
+@media(max-width:700px){.it{flex-wrap:wrap}.it .nm{flex:1 1 55%}.it>b{min-width:0;margin-left:auto}}
+</style>
+<script>
+(function(){
+const MNs=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+list=function(){
+ const a=mTx(cur).sort((x,y)=>x.cat.localeCompare(y.cat)||x.date.localeCompare(y.date));
+ let h=monthBar()+cards(cur)+`<div class="bar"><button class="b p" onclick="edit()">+ Yeni kayıt</button><button class="b" onclick="applyTpl()">Aylık sabit kalemleri oluştur</button>${S.tx.length||S.tpl.length?'':'<button class="b" onclick="loadStarter()">Excel şablonunu yükle</button>'}</div>`;
+ if(!a.length)return h+'<div class="card empty">Bu ay için kayıt yok. “Yeni kayıt” ekleyin veya sabit kalemleri oluşturun.</div>';
+ h+='<div class="pl">'+'<div class="pgh"><span></span><span>Kalem</span><span>Kurum</span><span>Son ödeme</span><span>Tutar</span><span>Durum</span><span>Dekont</span><span></span></div>';
+ const cats=[...new Set(a.map(t=>t.cat))];
+ cats.forEach(c=>{const q=a.filter(x=>x.cat===c),net=sum(q,isG)-sum(q,isI);
+  h+=`<div class="pg"><div class="pg-h"><span class="dot" style="background:${typeof colOf==='function'?colOf(c):'var(--pri)'}"></span><b>${esc(c)}</b><span class="ct">${q.length} kalem</span><span class="tt">${TL(net)}</span></div>`;
+  q.forEach(t=>{const inc=isI(t),w=waitTag(t),td=new Date().toISOString().slice(0,10),op=isG(t)&&!t.paid,late=op&&t.due&&t.due<td,soon=op&&t.due&&t.due>=td&&t.due<=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+   const du=t.due?`<span class="du ${late?'bad':soon?'warn':''}" style="${late||soon?'font-weight:700':''}"><span class="lb">${late?'Gecikti':soon?'Yaklaşıyor':'Son ödeme'}</span>${t.due.slice(8)}.${t.due.slice(5,7)}${late?' ⚠':''}</span>`:'<span class="du mut">—</span>';
+   const am=w?'<span class="pill wt">Fatura bekleniyor</span>':`<span class="${inc?'ok':''}">${inc?'+':''}${TL(t.amount)}</span>`;
+   h+=`<div class="pr"><div class="dd"><b>${t.date.slice(8)}</b><small>${MNs[+t.date.slice(5,7)-1]}</small></div>
+   <div class="nm"><b>${esc(t.name)}</b>${t.no?`<small>#${esc(t.no)}</small>`:''}</div>
+   <div class="ins">${esc(t.inst||'')}</div>${du}<div class="am">${am}</div>
+   <div class="st"><button class="pill ${t.paid?'ok':'no'}" onclick="tog('${t.id}')">${t.paid?(inc?'Alındı':'Ödendi'):(inc?'Bekliyor':'Ödenmedi')}</button></div>
+   <div class="rc">${(t.receipts||[]).length?`<button class="ib" onclick="showR('${t.id}')">📎 ${t.receipts.length}</button>`:'<span class="mut">—</span>'}</div>
+   <div class="ac"><button class="ib" onclick="edit('${t.id}')">Düzenle</button></div></div>`});
+  h+='</div>'});
+ return h+'</div>'};
+})();
+</script>
+</body></html>
