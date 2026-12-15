@@ -41,7 +41,13 @@ const CUR={TRY:'₺ Türk Lirası',EUR:'€ Euro',USD:'$ Dolar'},cOf=d=>(d&&d.cu
 const sumBy=(list,f)=>{const o={TRY:0,EUR:0,USD:0};list.forEach(d=>{o[cOf(d)]+=f(d)||0});return o};
 const foreign=o=>['EUR','USD'].filter(c=>o[c]>0.004).map(c=>M(o[c],c)).join(' · ');
 const multi=o=>{const a=['TRY','EUR','USD'].filter(c=>o[c]>0.004).map(c=>M(o[c],c));return a.length?a.join(' + '):TL(0)};
-let Km={},UID=null;
+let Km={},UID=null,KDB={};
+/* güncel kur (günlük, otomatik) */
+async function kTc(c){const r=await fetch('https://api.frankfurter.dev/v2/rate/'+c+'/TRY?providers=TCMB'),j=await r.json(),v=+(j.rate!=null?j.rate:(j.rates&&j.rates.TRY)!=null?j.rates.TRY:(Array.isArray(j)?(j.find(x=>x.quote==='TRY')||j[0]||{}).rate:0));if(!(v>0))throw 0;return v}
+function kc(){try{return JSON.parse(localStorage.getItem('cr_kur')||'null')}catch(e){return null}}
+async function kLoad(){const td=new Date().toISOString().slice(0,10),c=kc();if(c&&c.d===td&&c.EUR&&c.USD)return c;try{let o;try{const[e1,u1]=await Promise.all([kTc('EUR'),kTc('USD')]);o={d:td,EUR:Math.round(e1*1e4)/1e4,USD:Math.round(u1*1e4)/1e4,src:'TCMB'}}catch(x){const r=await fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=TRY,USD'),j=await r.json(),e=+j.rates.TRY,u=e/+j.rates.USD;if(!(e>0&&u>0))throw 0;o={d:td,EUR:Math.round(e*1e4)/1e4,USD:Math.round(u*1e4)/1e4,src:'ECB'}}try{localStorage.setItem('cr_kur',JSON.stringify(o))}catch(x){}return o}catch(x){return c}}
+function kMerge(){const a=kc()||{};Km={EUR:+KDB.EUR||+a.EUR||0,USD:+KDB.USD||+a.USD||0}}
+kLoad().then(()=>{kMerge();if(!document.querySelector('.md')&&typeof render==='function')try{render()}catch(e){}});
 const tlEst=o=>{let t=o.TRY,ok=true;['EUR','USD'].forEach(c=>{if(o[c]>0.004){if(+Km[c]>0)t+=o[c]*Km[c];else ok=false}});return ok&&(o.EUR>0.004||o.USD>0.004)?t:null};
 const PAL=['#1f5eff','#12a150','#d98a0b','#d93a3a','#7a3ff2','#0aa6b8','#e0559a','#6b7690'];
 const DEF=[['g-carena','Carena'],['g-ozyakisir','Özyakışır'],['g-kisisel','Kişisel']];
@@ -105,7 +111,7 @@ function delPay(did,pid){ask('Bu ödeme silinsin mi? Tutar borca geri eklenir; F
 function grpM(){const gs=groups();$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Borç grupları</h3><div class="mut" style="margin-bottom:6px">Örn. Carena, Özyakışır, Kişisel, Enacore…</div>
  ${gs.map(g=>`<div class="gr"><input type="color" value="${g.color}" onchange="upG('${g.id}',{color:this.value})"><input value="${esc(g.name)}" onchange="upG('${g.id}',{name:this.value.trim()||'Grup'})"><button class="b d s" onclick="delG('${g.id}')">Sil</button></div>`).join('')}
  <div class="gr"><input id="ng" placeholder="Yeni grup adı"><button class="b p s" onclick="addG()">+ Ekle</button></div><div class="ft"><button class="b p" onclick="closeM();render()">Tamam</button></div></div></div>`}
-function kurM(){$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Kurlar</h3><div class="mut" style="margin-bottom:8px">İsteğe bağlı. Yaklaşık TL toplamı göstermek ve ödeme girerken TL karşılığını otomatik doldurmak için kullanılır. Borç tutarlarını değiştirmez.</div><div class="f"><div><label>1 € = ? ₺</label><input id="k_e" type="number" step="0.0001" inputmode="decimal" value="${Km.EUR||''}"></div><div><label>1 $ = ? ₺</label><input id="k_u" type="number" step="0.0001" inputmode="decimal" value="${Km.USD||''}"></div></div><div class="ft"><button class="b" onclick="closeM()">Vazgeç</button><button class="b p" onclick="saveKur()">Kaydet</button></div></div></div>`}
+function kurM(){$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Kurlar</h3><div class="mut" style="margin-bottom:8px">Güncel kur otomatik gelir (günlük, TCMB gösterge kuru); isterseniz kendi kurunuzu yazıp kaydedebilirsiniz. Yaklaşık TL toplamı göstermek ve ödeme girerken TL karşılığını otomatik doldurmak için kullanılır. Borç tutarlarını değiştirmez.</div><div class="f"><div><label>1 € = ? ₺</label><input id="k_e" type="number" step="0.0001" inputmode="decimal" value="${Km.EUR||''}"></div><div><label>1 $ = ? ₺</label><input id="k_u" type="number" step="0.0001" inputmode="decimal" value="${Km.USD||''}"></div></div><div class="mut" style="font-size:12px;margin-top:6px">${(kc()||{}).d?'Otomatik kur tarihi: '+kc().d:'Otomatik kur alınamadı, elle girin.'}</div><div class="ft"><button class="b" onclick="KDB={};base.child('kur').set(null);kMerge();kurM()" title="Elle girilen kuru sil, otomatiği kullan">Otomatiğe dön</button><button class="b" onclick="closeM()">Vazgeç</button><button class="b p" onclick="saveKur()">Kaydet</button></div></div></div>`}
 function saveKur(){const e=+$('#k_e').value||0,u=+$('#k_u').value||0;base.child('kur').set({EUR:e||null,USD:u||null}).then(()=>{closeM();toast('Kurlar kaydedildi')})}
 function upG(id,o){base.child('groups/'+id).update(o)}
 function addG(){const n=$('#ng').value.trim();if(!n)return toast('Grup adı girin');const id='g-'+uid(),k=groups();base.child('groups/'+id).set({id,name:n,color:PAL[k.length%PAL.length],order:k.length+1}).then(()=>setTimeout(grpM,150))}
@@ -114,7 +120,7 @@ function dl(name,txt,type){const a=document.createElement('a');a.href=URL.create
 function expCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Grup','Alacaklı','Açıklama','Para birimi','Toplam','Ödenen','Kalan','Vade','Not'],...arr(Dm).map(d=>[gOf(d.group).name,d.creditor,d.name,cOf(d),d.total,paid(d),rest(d),d.due||'',d.note||''])];dl('borclarim.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
 function expJson(){dl('borclarim-yedek.json',JSON.stringify({app:'carena-borc',at:new Date().toISOString(),groups:Gm,debts:Dm},null,1),'application/json')}
 firebase.auth().onAuthStateChanged(u=>{if(!u){$('#app').innerHTML='<div class="pad"><h3>Oturum açık değil</h3><p class="mut">Giriş yapmak için ana sayfayı açın.</p><a class="b p" href="v2.html" style="text-decoration:none;display:inline-block">Giriş sayfası</a></div>';return}
- UID=u.uid;base=firebase.database().ref('users/'+u.uid+'/borc');base.child('kur').on('value',s=>{Km=s.val()||{};if(!$('.md'))render()});
+ UID=u.uid;base=firebase.database().ref('users/'+u.uid+'/borc');base.child('kur').on('value',s=>{KDB=s.val()||{};kMerge();if(!$('.md'))render()});
  base.child('groups').on('value',s=>{Gm=s.val()||{};if(!arr(Gm).length&&!seedTried){seedTried=true;DEF.forEach(([id,n],i)=>base.child('groups/'+id).set({id,name:n,color:PAL[i],order:i+1}))}if(!$('.md'))render()});
  base.child('debts').on('value',s=>{Dm=s.val()||{};if(!$('.md'))render()})});
 </script></body></html>

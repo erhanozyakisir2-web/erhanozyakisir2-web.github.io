@@ -1445,15 +1445,32 @@ async function doLogin(){
   $("btnLogin").disabled=false;
 }
 function logout(){ firebase.auth().signOut(); }
+async function kTc(c){const r=await fetch('https://api.frankfurter.dev/v2/rate/'+c+'/TRY?providers=TCMB'),j=await r.json(),v=+(j.rate!=null?j.rate:(j.rates&&j.rates.TRY)!=null?j.rates.TRY:(Array.isArray(j)?(j.find(x=>x.quote==='TRY')||j[0]||{}).rate:0));if(!(v>0))throw 0;return v}
+async function getKur(cu){
+  const td=new Date().toISOString().slice(0,10);let c=null;try{c=JSON.parse(localStorage.getItem("cr_kur")||"null")}catch(e){}
+  if(c&&c.d===td&&c[cu]) return +c[cu];
+  try{ const t=await kTc(cu); const o2=Object.assign({},c&&c.d===td?c:{d:td});o2[cu]=Math.round(t*1e4)/1e4;o2.src="TCMB";try{localStorage.setItem("cr_kur",JSON.stringify(o2))}catch(x){} return t; }catch(e0){}
+  try{
+    const r=await fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=TRY,USD,GBP"),j=await r.json(),e=+j.rates.TRY;
+    const o={d:td,EUR:Math.round(e*1e4)/1e4};["USD","GBP"].forEach(x=>{if(j.rates[x])o[x]=Math.round(e/j.rates[x]*1e4)/1e4});
+    try{localStorage.setItem("cr_kur",JSON.stringify(o))}catch(x){}
+    return +o[cu]||0;
+  }catch(e){ return c&&c[cu]?+c[cu]:0; }
+}
 async function syncSale(q){
   if(!fbUser) return;
   const ref=firebase.database().ref("users/"+fbUser.uid+"/tx/tkf-"+q.id);
   const ex=(await ref.get()).val();
   if(q.status==="accepted"){
     if(ex) return;
-    if((q.currency||"TRY")!=="TRY"){ toast("Döviz teklifleri Finans'a otomatik aktarılmaz"); return; }
+    const cu=q.currency||"TRY";let fxo={},tl=+q.total||0;
+    if(cu!=="TRY"){
+      const k=await getKur(cu);
+      if(!(k>0)){ toast("Kur alınamadı; Finans'ta elle satış ekleyin"); return; }
+      fxo={cur:cu,fx:+q.total||0,kur:k}; tl=Math.round((+q.total||0)*k*100)/100;
+    }
     const d=new Date().toISOString().slice(0,10);
-    await ref.set(clean({id:"tkf-"+q.id,type:"gelir",sale:true,cust:q.name||"",inst:q.name||"",name:"Teklif "+q.no,cat:"Satış",date:d,due:"",amount:+q.total||0,col:0,paid:false,no:q.no,note:"Tekliften otomatik oluştu",receipts:[]}));
+    await ref.set(clean({id:"tkf-"+q.id,type:"gelir",sale:true,cust:q.name||"",inst:q.name||"",name:"Teklif "+q.no,cat:"Satış",date:d,due:"",amount:tl,...fxo,col:0,paid:false,no:q.no,note:"Tekliften otomatik oluştu",receipts:[]}));
     toast("Finans'ta cari alacak kaydı açıldı");
   }else if(ex){
     if(+ex.col>0){ toast("Bu teklifin Finans'ta tahsilatı var, satış kaydı korundu"); return; }
