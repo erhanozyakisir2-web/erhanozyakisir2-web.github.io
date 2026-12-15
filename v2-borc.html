@@ -37,6 +37,12 @@ firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDom
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TL=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2}).format(n||0),TOD=()=>new Date().toISOString().slice(0,10),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fd=d=>d?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
+const CUR={TRY:'₺ Türk Lirası',EUR:'€ Euro',USD:'$ Dolar'},cOf=d=>(d&&d.cur)||'TRY',M=(n,c)=>!c||c==='TRY'?TL(n):new Intl.NumberFormat('tr-TR',{style:'currency',currency:c,maximumFractionDigits:2}).format(n||0);
+const sumBy=(list,f)=>{const o={TRY:0,EUR:0,USD:0};list.forEach(d=>{o[cOf(d)]+=f(d)||0});return o};
+const foreign=o=>['EUR','USD'].filter(c=>o[c]>0.004).map(c=>M(o[c],c)).join(' · ');
+const multi=o=>{const a=['TRY','EUR','USD'].filter(c=>o[c]>0.004).map(c=>M(o[c],c));return a.length?a.join(' + '):TL(0)};
+let Km={},UID=null;
+const tlEst=o=>{let t=o.TRY,ok=true;['EUR','USD'].forEach(c=>{if(o[c]>0.004){if(+Km[c]>0)t+=o[c]*Km[c];else ok=false}});return ok&&(o.EUR>0.004||o.USD>0.004)?t:null};
 const PAL=['#1f5eff','#12a150','#d98a0b','#d93a3a','#7a3ff2','#0aa6b8','#e0559a','#6b7690'];
 const DEF=[['g-carena','Carena'],['g-ozyakisir','Özyakışır'],['g-kisisel','Kişisel']];
 let base=null,Dm={},Gm={},filter='all',showClosed=false,openH={},seedTried=false;
@@ -50,11 +56,11 @@ const clean=o=>JSON.parse(JSON.stringify(o));
 const saveD=d=>base.child('debts/'+d.id).set(clean(d)).catch(()=>toast('Kaydedilemedi, bağlantıyı kontrol edin'));
 function render(){
  const all=arr(Dm),open=all.filter(d=>rest(d)>0),td=TOD(),mo=td.slice(0,7);
- const tot=open.reduce((s,d)=>s+rest(d),0),late=open.filter(d=>d.due&&d.due<td).reduce((s,d)=>s+rest(d),0),thisM=all.reduce((s,d)=>s+arr(d.pay).filter(p=>(p.date||'').slice(0,7)===mo).reduce((q,p)=>q+(+p.amount||0),0),0);
+ const tot=sumBy(open,rest),late=sumBy(open.filter(d=>d.due&&d.due<td),rest),thisM=sumBy(all,d=>arr(d.pay).filter(p=>(p.date||'').slice(0,7)===mo).reduce((q,p)=>q+(+p.amount||0),0)),est=tlEst(tot);
  const gs=groups();
- let h=`<div class="top"><h2>Borçlarım</h2><button class="b s" onclick="grpM()">⚙ Gruplar</button></div>
- <div class="g"><div class="k" style="border-left-color:var(--bad)"><small>Toplam kalan borç</small><b>${TL(tot)}</b><i>${open.length} açık borç</i></div><div class="k" style="border-left-color:var(--warn)"><small>Vadesi geçen</small><b class="${late?'bad':''}">${TL(late)}</b></div><div class="k" style="border-left-color:var(--ok)"><small>Bu ay ödenen</small><b>${TL(thisM)}</b></div></div>
- <h3>Gruplar</h3><div class="gs"><button class="gc ${filter==='all'?'on':''}" onclick="setF('all')"><small><span class="dot" style="background:#14213d"></span>Tümü</small><b>${TL(tot)}</b></button>${gs.map(g=>{const q=open.filter(d=>d.group===g.id);return`<button class="gc ${filter===g.id?'on':''}" onclick="setF('${g.id}')"><small><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</small><b>${TL(q.reduce((s,d)=>s+rest(d),0))}</b><small>${q.length} borç</small></button>`}).join('')}</div>`;
+ let h=`<div class="top"><h2>Borçlarım</h2><span style="display:flex;gap:8px"><button class="b s" onclick="kurM()">💱 Kurlar</button><button class="b s" onclick="grpM()">⚙ Gruplar</button></span></div>
+ <div class="g"><div class="k" style="border-left-color:var(--bad)"><small>Toplam kalan borç</small><b>${multi(tot)}</b><i>${open.length} açık borç${est!==null?' · yaklaşık '+TL(est)+' (kurla)':''}</i></div><div class="k" style="border-left-color:var(--warn)"><small>Vadesi geçen</small><b class="${late.TRY+late.EUR+late.USD?'bad':''}">${multi(late)}</b></div><div class="k" style="border-left-color:var(--ok)"><small>Bu ay ödenen</small><b>${multi(thisM)}</b></div></div>
+ <h3>Gruplar</h3><div class="gs"><button class="gc ${filter==='all'?'on':''}" onclick="setF('all')"><small><span class="dot" style="background:#14213d"></span>Tümü</small><b>${multi(tot)}</b></button>${gs.map(g=>{const q=open.filter(d=>d.group===g.id);return`<button class="gc ${filter===g.id?'on':''}" onclick="setF('${g.id}')"><small><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</small><b>${multi(sumBy(q,rest))}</b><small>${q.length} borç</small></button>`}).join('')}</div>`;
  const inF=d=>filter==='all'||d.group===filter;
  const L=open.filter(inF).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||String(a.creditor).localeCompare(String(b.creditor)));
  h+=`<h3>${filter==='all'?'Açık borçlar':esc(gOf(filter).name)+' borçları'} (${L.length})</h3>`+(L.length?L.map(card).join(''):'<div class="empty">Açık borç yok 🎉<br>Sağ alttaki “+ Yeni borç” ile ekleyebilirsiniz.</div>');
@@ -65,42 +71,50 @@ function render(){
 function card(d){const r=rest(d),p=paid(d),pc=d.total>0?Math.min(100,p/d.total*100):0,g=gOf(d.group),td=TOD(),late=r>0&&d.due&&d.due<td,pays=arr(d.pay).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  return`<div class="d"><div class="dh"><div><b>${esc(d.creditor)}</b><div class="mut">${esc(d.name||'')}</div></div><span class="tg" style="background:${g.color}">${esc(g.name)}</span></div>
  <div class="bar"><i style="width:${pc}%"></i></div>
- <div class="row"><span class="mut">Ödenen ${TL(p)} / ${TL(d.total)}</span><b class="${r?'':'ok'}">${r?'Kalan '+TL(r):'Kapandı ✓'}</b></div>
+ <div class="row"><span class="mut">Ödenen ${M(p,cOf(d))} / ${M(d.total,cOf(d))}</span><b class="${r?'':'ok'}">${r?'Kalan '+M(r,cOf(d)):'Kapandı ✓'}</b></div>
  ${d.due&&r>0?`<div class="row ${late?'bad':'mut'}"><span>Vade: ${fd(d.due)}${late?' · gecikmiş ⚠':''}</span></div>`:''}${d.note?`<div class="mut" style="font-size:12px;margin-top:4px">${esc(d.note)}</div>`:''}
  <div class="act">${r>0?`<button class="b p s" onclick="payM('${d.id}')">Ödeme yap</button>`:''}<button class="b s" onclick="toggleH('${d.id}')">Ödemeler (${pays.length})</button><button class="b s" onclick="debtM('${d.id}')">Düzenle</button></div>
- ${openH[d.id]?`<div class="hist">${pays.length?pays.map(x=>`<div><span>${fd(x.date)}${x.note?` <span class="mut">· ${esc(x.note)}</span>`:''}</span><span><b>${TL(x.amount)}</b> <button class="b d s" onclick="delPay('${d.id}','${x.id}')">Sil</button></span></div>`).join(''):'<div class="mut">Henüz ödeme yok</div>'}</div>`:''}</div>`}
+ ${openH[d.id]?`<div class="hist">${pays.length?pays.map(x=>`<div><span>${fd(x.date)}${x.note?` <span class="mut">· ${esc(x.note)}</span>`:''}</span><span><b>${M(x.amount,cOf(d))}</b>${x.tl&&cOf(d)!=='TRY'?` <span class="mut">(${TL(x.tl)} Finans)</span>`:''} <button class="b d s" onclick="delPay('${d.id}','${x.id}')">Sil</button></span></div>`).join(''):'<div class="mut">Henüz ödeme yok</div>'}</div>`:''}</div>`}
 function setF(f){filter=f;render()}function toggleH(id){openH[id]=!openH[id];render()}
 function debtM(id){const d=id?Dm[id]:{group:filter!=='all'?filter:(groups()[0]||{}).id,creditor:'',name:'',total:'',due:'',note:''};
  $('#ov').innerHTML=`<div class="ov"><div class="md"><h3>${id?'Borcu düzenle':'Yeni borç'}</h3><div class="f">
  <div class="w"><label>Grup</label><select id="d_g">${groups().map(g=>`<option value="${g.id}"${g.id===d.group?' selected':''}>${esc(g.name)}</option>`).join('')}</select></div>
  <div class="w"><label>Alacaklı (kime borçlusunuz)</label><input id="d_c" value="${esc(d.creditor)}" placeholder="Örn. Banka, tedarikçi, kişi adı"></div>
  <div class="w"><label>Açıklama</label><input id="d_n" value="${esc(d.name)}" placeholder="Örn. Kredi, fatura, mal bedeli"></div>
- <div><label>Toplam borç (₺)</label><input id="d_t" type="number" inputmode="decimal" step="0.01" value="${d.total}"></div>
- <div><label>Vade tarihi (isteğe bağlı)</label><input id="d_d" type="date" value="${d.due||''}"></div>
+ <div><label>Para birimi</label><select id="d_cur" ${id&&arr(d.pay).length?'disabled title="Ödeme girilmiş borcun para birimi değiştirilemez"':''}>${Object.entries(CUR).map(([k,v])=>`<option value="${k}"${cOf(d)===k?' selected':''}>${v}</option>`).join('')}</select></div><div><label>Toplam borç</label><input id="d_t" type="number" inputmode="decimal" step="0.01" value="${d.total}"></div>
+ <div class="w"><label>Vade tarihi (isteğe bağlı)</label><input id="d_d" type="date" value="${d.due||''}"></div>
  <div class="w"><label>Not</label><textarea id="d_o" rows="2">${esc(d.note)}</textarea></div></div>
  <div class="ft">${id?`<button class="b d" onclick="delD('${id}')">Sil</button><span style="flex:1"></span>`:''}<button class="b" onclick="closeM()">Vazgeç</button><button class="b p" onclick="saveDebt('${id||''}')">Kaydet</button></div></div></div>`}
 function saveDebt(id){const g=$('#d_g').value,c=$('#d_c').value.trim(),t=+$('#d_t').value;if(!g)return toast('Önce bir grup ekleyin');if(!c)return toast('Alacaklı adını girin');if(!(t>0))return toast('Toplam borç tutarını girin');
- const old=id?Dm[id]:null,d={id:id||uid(),group:g,creditor:c,name:$('#d_n').value.trim(),total:t,due:$('#d_d').value,note:$('#d_o').value.trim(),pay:old?old.pay||null:null,created:old?old.created:TOD()};
+ const old=id?Dm[id]:null,d={id:id||uid(),group:g,creditor:c,name:$('#d_n').value.trim(),total:t,cur:$('#d_cur').value||'TRY',due:$('#d_d').value,note:$('#d_o').value.trim(),pay:old?old.pay||null:null,created:old?old.created:TOD()};
  saveD(d);closeM();toast('Kaydedildi')}
-function delD(id){ask('Bu borç ve ödeme geçmişi silinsin mi?',()=>{base.child('debts/'+id).remove();toast('Silindi')})}
-function payM(id){const d=Dm[id],r=rest(d);$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Ödeme yap</h3><div class="mut" style="margin-bottom:10px"><b>${esc(d.creditor)}</b> · ${esc(gOf(d.group).name)}<br>Kalan borç: <b>${TL(r)}</b></div><div class="f">
- <div><label>Ödenen tutar (₺)</label><input id="p_a" type="number" inputmode="decimal" step="0.01" value="${r}"></div><div><label>Tarih</label><input id="p_d" type="date" value="${TOD()}"></div>
- <div class="w"><label>Not (isteğe bağlı)</label><input id="p_n" placeholder="Örn. havale, taksit 3"></div></div>
- <div class="ft"><button class="b" onclick="closeM()">Vazgeç</button><button class="b p" onclick="savePay('${id}')">Ödemeyi kaydet</button></div></div></div>`}
-function savePay(id){const d=Dm[id],r=rest(d),a=Math.round((+$('#p_a').value)*100)/100,dt=$('#p_d').value||TOD();if(!(a>0))return toast('Tutarı girin');if(a>r+0.001)return toast('Ödeme kalan borçtan ('+TL(r)+') fazla olamaz');
- const pid=uid(),nd={...d,pay:{...(d.pay||{}),[pid]:{id:pid,date:dt,amount:a,note:$('#p_n').value.trim()}}};saveD(nd);closeM();toast(rest(nd)<=0?'Borç tamamen kapandı 🎉':'Ödeme kaydedildi, borçtan düşüldü')}
-function delPay(did,pid){ask('Bu ödeme silinsin mi? Tutar borca geri eklenir.',()=>{const d=Dm[did],p={...d.pay};delete p[pid];saveD({...d,pay:Object.keys(p).length?p:null});toast('Ödeme silindi')})}
+function delD(id){ask('Bu borç ve ödeme geçmişi silinsin mi? (Finans\'a yazılmış gider kayıtları silinmez.)',()=>{base.child('debts/'+id).remove();toast('Silindi')})}
+function payM(id){window._pid=id;const d=Dm[id],r=rest(d),c=cOf(d),fr=c!=='TRY';$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Ödeme yap</h3><div class="mut" style="margin-bottom:10px"><b>${esc(d.creditor)}</b> · ${esc(gOf(d.group).name)}<br>Kalan borç: <b>${M(r,c)}</b></div><div class="f">
+ <div><label>Ödenen tutar (${c==='TRY'?'₺':c==='EUR'?'€':'$'})</label><input id="p_a" type="number" inputmode="decimal" step="0.01" value="${r}" oninput="payTl()"></div><div><label>Tarih</label><input id="p_d" type="date" value="${TOD()}"></div>
+ ${fr?`<div class="w"><label>TL karşılığı (Finans'a gider olarak yazılır)</label><input id="p_tl" type="number" inputmode="decimal" step="0.01" placeholder="Fiilen ödenen TL tutarı">${+Km[c]>0?`<div class="mut" style="font-size:12px;margin-top:3px">Kayıtlı kur: 1 ${c} = ${Km[c]} ₺ (tutarı yazınca otomatik hesaplanır, değiştirebilirsiniz)</div>`:''}</div>`:''}
+ <div class="w"><label>Not (isteğe bağlı)</label><input id="p_n" placeholder="Örn. havale, taksit 3"></div>
+ <div class="w"><label><input type="checkbox" id="p_fin" style="width:auto" checked> Finans'a gider olarak da yaz (Borç Ödemesi kategorisi)</label></div></div>
+ <div class="ft"><button class="b" onclick="closeM()">Vazgeç</button><button class="b p" onclick="savePay('${id}')">Ödemeyi kaydet</button></div></div></div>`;payTl()}
+function payTl(){const e=$('#p_tl');if(!e)return;const id=window._pid,c=cOf(Dm[id]),k=+Km[c]||0,a=+$('#p_a').value||0;if(k>0&&!e.dataset.u)e.value=(Math.round(a*k*100)/100)||'';e.oninput=()=>{e.dataset.u=1}}
+function savePay(id){const d=Dm[id],r=rest(d),c=cOf(d),a=Math.round((+$('#p_a').value)*100)/100,dt=$('#p_d').value||TOD();if(!(a>0))return toast('Tutarı girin');if(a>r+0.001)return toast('Ödeme kalan borçtan ('+M(r,c)+') fazla olamaz');
+ const fin=$('#p_fin').checked,tl=c==='TRY'?a:Math.round((+($('#p_tl')||{}).value||0)*100)/100;if(fin&&c!=='TRY'&&!(tl>0))return toast('Finans\'a yazmak için TL karşılığını girin (veya kutuyu kaldırın)');
+ const pid=uid(),pay={id:pid,date:dt,amount:a,note:$('#p_n').value.trim()};if(c!=='TRY'&&tl>0)pay.tl=tl;
+ if(fin&&UID){const tid='bp-'+pid;pay.tx=tid;firebase.database().ref('users/'+UID+'/tx/'+tid).set(clean({id:tid,type:'gider',date:dt,cat:'Borç Ödemesi',name:'Borç ödemesi · '+d.creditor,inst:d.creditor,no:'',amount:tl,paid:true,note:(d.name?d.name+' · ':'')+(c!=='TRY'?M(a,c)+' ödendi':'borç ödemesi')+(pay.note?' · '+pay.note:''),receipts:[],due:'',wait:false,bp:d.id})).catch(()=>toast('Finans kaydı yazılamadı'))}
+ const nd={...d,pay:{...(d.pay||{}),[pid]:pay}};saveD(nd);closeM();toast((rest(nd)<=0?'Borç tamamen kapandı 🎉':'Ödeme kaydedildi, borçtan düşüldü')+(pay.tx?' · Finans\'a gider yazıldı':''))}
+function delPay(did,pid){ask('Bu ödeme silinsin mi? Tutar borca geri eklenir; Finans\'a yazılan gider kaydı da silinir.',()=>{const d=Dm[did],p={...d.pay},x=p[pid];if(x&&x.tx&&UID)firebase.database().ref('users/'+UID+'/tx/'+x.tx).remove();delete p[pid];saveD({...d,pay:Object.keys(p).length?p:null});toast('Ödeme silindi')})}
 function grpM(){const gs=groups();$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Borç grupları</h3><div class="mut" style="margin-bottom:6px">Örn. Carena, Özyakışır, Kişisel, Enacore…</div>
  ${gs.map(g=>`<div class="gr"><input type="color" value="${g.color}" onchange="upG('${g.id}',{color:this.value})"><input value="${esc(g.name)}" onchange="upG('${g.id}',{name:this.value.trim()||'Grup'})"><button class="b d s" onclick="delG('${g.id}')">Sil</button></div>`).join('')}
  <div class="gr"><input id="ng" placeholder="Yeni grup adı"><button class="b p s" onclick="addG()">+ Ekle</button></div><div class="ft"><button class="b p" onclick="closeM();render()">Tamam</button></div></div></div>`}
+function kurM(){$('#ov').innerHTML=`<div class="ov"><div class="md"><h3>Kurlar</h3><div class="mut" style="margin-bottom:8px">İsteğe bağlı. Yaklaşık TL toplamı göstermek ve ödeme girerken TL karşılığını otomatik doldurmak için kullanılır. Borç tutarlarını değiştirmez.</div><div class="f"><div><label>1 € = ? ₺</label><input id="k_e" type="number" step="0.0001" inputmode="decimal" value="${Km.EUR||''}"></div><div><label>1 $ = ? ₺</label><input id="k_u" type="number" step="0.0001" inputmode="decimal" value="${Km.USD||''}"></div></div><div class="ft"><button class="b" onclick="closeM()">Vazgeç</button><button class="b p" onclick="saveKur()">Kaydet</button></div></div></div>`}
+function saveKur(){const e=+$('#k_e').value||0,u=+$('#k_u').value||0;base.child('kur').set({EUR:e||null,USD:u||null}).then(()=>{closeM();toast('Kurlar kaydedildi')})}
 function upG(id,o){base.child('groups/'+id).update(o)}
 function addG(){const n=$('#ng').value.trim();if(!n)return toast('Grup adı girin');const id='g-'+uid(),k=groups();base.child('groups/'+id).set({id,name:n,color:PAL[k.length%PAL.length],order:k.length+1}).then(()=>setTimeout(grpM,150))}
 function delG(id){if(arr(Dm).some(d=>d.group===id))return toast('Bu grupta borç var; önce borçları başka gruba taşıyın');if(groups().length<=1)return toast('En az bir grup kalmalı');base.child('groups/'+id).remove().then(()=>setTimeout(grpM,150))}
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function expCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Grup','Alacaklı','Açıklama','Toplam','Ödenen','Kalan','Vade','Not'],...arr(Dm).map(d=>[gOf(d.group).name,d.creditor,d.name,d.total,paid(d),rest(d),d.due||'',d.note||''])];dl('borclarim.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
+function expCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Grup','Alacaklı','Açıklama','Para birimi','Toplam','Ödenen','Kalan','Vade','Not'],...arr(Dm).map(d=>[gOf(d.group).name,d.creditor,d.name,cOf(d),d.total,paid(d),rest(d),d.due||'',d.note||''])];dl('borclarim.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
 function expJson(){dl('borclarim-yedek.json',JSON.stringify({app:'carena-borc',at:new Date().toISOString(),groups:Gm,debts:Dm},null,1),'application/json')}
 firebase.auth().onAuthStateChanged(u=>{if(!u){$('#app').innerHTML='<div class="pad"><h3>Oturum açık değil</h3><p class="mut">Giriş yapmak için ana sayfayı açın.</p><a class="b p" href="v2.html" style="text-decoration:none;display:inline-block">Giriş sayfası</a></div>';return}
- base=firebase.database().ref('users/'+u.uid+'/borc');
+ UID=u.uid;base=firebase.database().ref('users/'+u.uid+'/borc');base.child('kur').on('value',s=>{Km=s.val()||{};if(!$('.md'))render()});
  base.child('groups').on('value',s=>{Gm=s.val()||{};if(!arr(Gm).length&&!seedTried){seedTried=true;DEF.forEach(([id,n],i)=>base.child('groups/'+id).set({id,name:n,color:PAL[i],order:i+1}))}if(!$('.md'))render()});
  base.child('debts').on('value',s=>{Dm=s.val()||{};if(!$('.md'))render()})});
 </script></body></html>
