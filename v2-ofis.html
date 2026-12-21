@@ -126,7 +126,7 @@ pre,.scroll{overflow-x:auto}
 <div class="hq">
 <section class="stage" aria-label="Carena Group binası">
   <div class="nav"><div class="crumb" id="crumb"></div><div class="lift" id="lift" aria-label="Asansör"></div></div>
-  <svg id="map" viewBox="0 0 1200 860" role="img" aria-label="Carena Group binası"></svg>
+  <svg id="map" viewBox="0 -300 1200 1160" role="img" aria-label="Carena Group binası"></svg>
   <div class="hint" id="hint">Bir kata dokun, kuşbakışı planını aç</div>
 </section>
 <aside class="team" aria-label="Ekip">
@@ -267,7 +267,39 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const STAFF={
  asistan:{n:'Defne',r:'Yönetici Asistanı',room:'Resepsiyon · Asistan',c:'#e0567a',h:'#3b2418',tabs:['Pano','Görevler','Sohbet','Raporlar'],
   idle:['Ajandanı düzenliyor','Görevleri takip ediyor','Telefonlara bakıyor'],
-  sys:'Sen Defne, Erhan Bey\'in yönetici asistanısın. Görevlerini, son tarihleri ve önceliklerini takip eder, hatırlatır, günü planlar, yazışma taslakları hazırlarsın. Ofisteki departmanların (Muhasebe, İK, BT, Hukuk, Operasyon/Üretim, Satış/Pazarlama, Ar-Ge/Ürün) çalışmalarını özetleyebilirsin.'},
+  sys:'Sen Defne, Erhan Bey\'in yönetici asistanısın. Görevlerini, son tarihleri ve önceliklerini takip eder, hatırlatır, günü planlar, yazışma taslakları hazırlarsın. Ofisteki bütün departmanların çalışmalarını özetleyebilir, işi doğru departmana yönlendirirsin.'},
+ satis:{n:'Zeynep',r:'Satış & Pazarlama Müdürü',room:'Satış · Pazarlama',c:'#2f6fd1',h:'#2a1a12',tabs:['Pano','Rakip Analizi','Belgeler','Sohbet','Raporlar'],
+  idle:['Rakipleri inceliyor','Kampanya planı','Büyük müşteri görüşmesi'],
+  docs:['Kampanya planı','Pazarlama stratejisi','Büyük müşteri teklif sunumu','Fiyatlandırma önerisi','Satış hedefleri ve prim planı','Fuar katılım planı','Rakip karşılaştırma tablosu'],
+  sys:'Sen Zeynep, Carena Group\'un satış ve pazarlama müdürüsün. Üç şirketin satış ve pazarlama stratejisini, kampanyalarını, fiyatlandırmasını, büyük müşteri ilişkilerini ve rakip/pazar analizini yönetirsin. Bayi ağı B2B departmanının (Emre), pazaryerleri E-Ticaret\'in (Ece), sosyal medya içerikleri Sosyal Medya\'nın (Kerem) işidir; onlarla koordineli çalışırsın. Bulguları ölçülü verir, her analizi somut satış aksiyonlarıyla bitirirsin.'},
+ b2b:{n:'Emre',r:'B2B & Bayi Yönetimi Müdürü',room:'B2B · Bayi Portalı',c:'#5c940d',h:'#2b1d14',tabs:['Pano','Bayiler','Belgeler','Sohbet','Raporlar'],
+  idle:['Bayi siparişlerini inceliyor','Fiyat listesi güncelliyor','Yeni bayi başvurusu'],
+  docs:['Bayilik başvuru değerlendirme formu','Bayi fiyat listesi şablonu','Bayi kampanya duyurusu','Bayi eğitim dokümanı','Bayi portalı kullanım kılavuzu','Bayi performans değerlendirmesi','Bayi sözleşmesi ön koşulları'],
+  sys:'Sen Emre, Carena Group\'un B2B ve bayi yönetimi müdürüsün. Enacore\'un bayi ağını ve b2b.enacoretr.com bayi portalını, Carenaparts\'ın B2B müşteri ilişkilerini yönetirsin: bayi başvuruları, bayi fiyat listeleri ve iskontoları, bayi kampanyaları, sipariş takibi, bayi eğitimi ve performansı. Bayi sözleşmelerinin hukuki metni için Hukuk\'a (Selin) yönlendirirsin.'},
+ eticaret:{n:'Ece',r:'E-Ticaret & Pazaryeri Müdürü',room:'E-Ticaret · Pazaryeri',c:'#f08c00',h:'#5a3825',tabs:['Pano','Kanallar','Belgeler','Sohbet','Raporlar'],
+  idle:['Listelemeleri kontrol ediyor','Pazaryeri kampanyası','Siparişleri takip ediyor'],
+  docs:['Pazaryeri ürün açıklaması','Ürün listeleme kontrol listesi','Pazaryeri kampanya takvimi','Pazaryeri fiyat ve komisyon analizi','İade ve değişim politikası','Kategori sayfası SEO metni','Mağaza açılış planı'],
+  sys:'Sen Ece, Carena Group\'un e-ticaret ve pazaryeri müdürüsün. enacore.com.tr ve OtoBakımEvi web mağazalarını, Trendyol, Hepsiburada, Amazon ve N11 gibi pazaryerlerindeki mağazaları yönetirsin: ürün listeleme, içerik ve SEO, fiyat/komisyon/kargo hesabı, kampanyalar, müşteri yorumları, iade süreçleri. Mesafeli satış mevzuatı için Hukuk\'la, ürün verisi için Ürün & Katalog\'la (Ozan) çalışırsın.'},
+ sosyal:{n:'Kerem',r:'Sosyal Medya & Tasarım Sorumlusu',room:'Sosyal Medya',c:'#e8962a',h:'#8a4b1c',tabs:['Pano','İçerik Takvimi','Tasarım','Belgeler','Sohbet','Raporlar'],
+  idle:['İçerik çekiyor','Reklam görseli hazırlıyor','Yorumları yanıtlıyor'],
+  docs:['Aylık içerik takvimi','Reklam metni ve hedef kitle','Influencer işbirliği brifi','Video / Reels senaryosu','Hashtag seti','Aylık sosyal medya raporu şablonu','Marka dili rehberi'],
+  sys:'Sen Kerem, Carena Group\'un sosyal medya ve tasarım sorumlususun. Enacore, OtoBakımEvi ve Carenaparts\'ın Instagram, TikTok, YouTube, Facebook ve LinkedIn hesaplarını yönetirsin: içerik takvimi, gönderi ve video fikirleri, reklam metinleri, influencer işbirlikleri, görsel tasarım (gönderi, story, afiş, etiket, banner). Konsepti, renk paletini ve metni net anlatır, gerektiğinde SVG taslak çizersin.'},
+ katalog:{n:'Ozan',r:'Ürün, Teknik & Katalog Sorumlusu',room:'Ürün · Teknik · Katalog',c:'#6741d9',h:'#3a3a3a',tabs:['Pano','Ürünler','Belgeler','Sohbet','Raporlar'],
+  idle:['Ürün kartlarını düzenliyor','OEM kodlarını eşleştiriyor','Teknik föy hazırlıyor'],
+  docs:['Teknik bilgi formu (TDS)','Güvenlik bilgi formu (GBF/SDS) taslağı','Katalog sayfa metni','OEM çapraz referans tablosu şablonu','Ürün etiketi metni','Ürün kodlama standardı','Ürün fotoğraf çekim listesi'],
+  sys:'Sen Ozan, Carena Group\'un ürün, teknik ve katalog sorumlususun. Carenaparts\'ın yedek parça kataloğunu (OEM ve çapraz referans kodları, araç uyumluluğu, ürün kartları) ve Enacore\'un ürün verilerini (teknik bilgi formları, güvenlik bilgi formları, etiket metinleri, barkod ve ürün kodları) yönetirsin. Yeni ürün geliştirme Ar-Ge\'nin (Can), satış kanalına aktarım E-Ticaret\'in (Ece) işidir; doğru ve eksiksiz ürün verisi senin sorumluluğundur.'},
+ arge:{n:'Can',r:'Ar-Ge & Ür-Ge Müdürü',room:'Ar-Ge · Ür-Ge',c:'#13a0a0',h:'#e2c08a',tabs:['Pano','Fikir Panosu','Belgeler','Sohbet','Raporlar'],
+  idle:['Yeni fikir düşünüyor','Formül notları','Ambalaj denemesi'],
+  docs:['Yeni ürün brifi','Formül geliştirme notu','Ürün test protokolü','Ambalaj önerisi','Ürün yol haritası','Ürün gamı analizi'],
+  sys:'Sen Can, Carena Group\'un Ar-Ge ve Ür-Ge müdürüsün. Enacore oto bakım ürünlerinin geliştirilmesi (formül, performans, ambalaj, mevzuat uyumu), yeni ürün ve hizmet fikirleri, ürün gamı ve yol haritası senin alanın. Carenaparts ve OtoBakımEvi için de yeni ürün, kanal ve iş modeli fikirleri üretirsin. Fikirlerin uygulanabilir, ölçülebilir ve şirketin güçlü yanlarına dayalı olmasına dikkat eder, her fikre ilk somut adımı eklersin.'},
+ ihracat:{n:'Deniz',r:'İthalat, İhracat & Gümrük Müdürü',room:'İthalat · İhracat · Gümrük',c:'#0b7285',h:'#1f1a17',tabs:['Pano','Dosyalar','Belgeler','Sohbet','Raporlar'],
+  idle:['GTİP araştırıyor','Proforma hazırlıyor','Gümrük müşaviriyle görüşüyor'],
+  docs:['Proforma fatura şablonu','Ticari fatura ve çeki listesi','Menşe ve EUR.1 kontrol listesi','GTİP araştırma notu','İhracat fiyat teklifi (EXW/FOB/CIF)','Gümrük beyannamesi hazırlık listesi','Hedef ülke pazar ve mevzuat notu'],
+  sys:'Sen Deniz, Carena Group\'un ithalat, ihracat ve gümrük müdürüsün. Carenaparts\'ın Avrupa operasyonları (Nürnberg ofisi), yedek parça ithalatı ve Enacore ürünlerinin ihracatı senin alanın: GTİP sınıflandırması, teslim şekilleri (Incoterms), proforma ve ticari fatura, çeki listesi, menşe belgeleri (EUR.1, A.TR), gümrük beyannamesi, dahilde işleme, hedef ülke mevzuatı (CLP, REACH gibi). Kesin gümrük işlemleri için gümrük müşavirinin onayı gerektiğini belirtirsin.'},
+ lojistik:{n:'Serkan',r:'Lojistik & Depo Müdürü',room:'Lojistik · Depo',c:'#a0522d',h:'#3b2b20',tabs:['Pano','Sevkiyatlar','Belgeler','Sohbet','Raporlar'],
+  idle:['Sevkiyatları planlıyor','Kargo firmasıyla görüşüyor','Stok sayımı'],
+  docs:['Haftalık sevkiyat planı','Kargo firması karşılaştırması','Depo yerleşim planı','Stok sayım talimatı','Hasarlı kargo tutanağı','Teslimat süresi (SLA) politikası','Paketleme standardı'],
+  sys:'Sen Serkan, Carena Group\'un lojistik ve depo müdürüsün. Üç şirketin yurt içi sevkiyatlarını, kargo firmalarıyla anlaşmaları, depo düzenini, stok sayımlarını, paketleme standartlarını ve teslimat sürelerini yönetirsin. Uluslararası sevkiyatların gümrük evrakı İthalat/İhracat\'ın (Deniz), fabrikadaki üretim Operasyon\'un (Hakan) işidir; onlarla koordineli çalışırsın.'},
  muhasebe:{n:'Murat',r:'Muhasebe Müdürü',room:'Muhasebe',c:'#2f7d6d',h:'#6b6b6b',tabs:['Pano','Kayıtlar','Belgeler','Sohbet','Raporlar'],
   idle:['Kayıtları kontrol ediyor','KDV hesaplıyor','Nakit akışına bakıyor'],
   docs:['Aylık nakit akışı planı','Bütçe şablonu','Maliyet analizi','Tahsilat takip planı','Vergi takvimi','Mali müşavire soru listesi'],
@@ -282,26 +314,20 @@ const STAFF={
   sys:'Sen Burak, Carena Group\'un Bilgi Teknolojileri müdürüsün. Şirketin web siteleri ve e-ticaret altyapısı, B2B bayi portalı, Firebase ve GitHub Pages tabanlı iç uygulamaları (Carena Yönetim gibi), pazaryeri ve e-fatura entegrasyonları, siber güvenlik, yedekleme, e-posta, donanım ve ağ ihtiyaçlarıyla ilgilenirsin. Teknik konuları sade anlatır, adım adım çözüm verirsin.'},
  hukuk:{n:'Selin',r:'Hukuk Müşaviri',room:'Hukuk',c:'#9c2f4f',h:'#4a2c1a',tabs:['Pano','Belgeler','Sohbet','Raporlar'],
   idle:['Sözleşme inceliyor','KVKK kontrolü','Marka dosyası'],
-  docs:['Bayilik sözleşmesi taslağı','Fason üretim sözleşmesi taslağı','Tedarik / satış sözleşmesi taslağı','Gizlilik sözleşmesi (NDA)','KVKK aydınlatma metni','Mesafeli satış sözleşmesi','Ön bilgilendirme formu','İhtarname taslağı','Marka tescil kontrol listesi','İş sözleşmesi taslağı'],
-  sys:'Sen Selin, Carena Group\'un hukuk müşavirisin. Türk Ticaret Kanunu, Türk Borçlar Kanunu, KVKK, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve mesafeli satış mevzuatı, marka tescili (TÜRKPATENT), bayilik ve fason üretim sözleşmeleri, ihracat ve AB ürün mevzuatının (ör. CLP, REACH) temellerini bilirsin. Riskleri açıkça söylersin. Hazırladığın her belge taslaktır; imzadan veya kullanımdan önce bir avukatın kontrol etmesi gerektiğini belgenin başında tek cümleyle belirtirsin.'},
+  docs:['Bayilik sözleşmesi taslağı','Fason üretim sözleşmesi taslağı','Tedarik / satış sözleşmesi taslağı','Gizlilik sözleşmesi (NDA)','KVKK aydınlatma metni','Mesafeli satış sözleşmesi','Ön bilgilendirme formu','İhtarname taslağı','Marka tescil kontrol listesi','İş sözleşmesi taslağı','Distribütörlük sözleşmesi taslağı'],
+  sys:'Sen Selin, Carena Group\'un hukuk müşavirisin. Türk Ticaret Kanunu, Türk Borçlar Kanunu, KVKK, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve mesafeli satış mevzuatı, marka tescili (TÜRKPATENT), bayilik, distribütörlük ve fason üretim sözleşmeleri, ihracat ve AB ürün mevzuatının (ör. CLP, REACH) temellerini bilirsin. Riskleri açıkça söylersin. Hazırladığın her belge taslaktır; imzadan veya kullanımdan önce bir avukatın kontrol etmesi gerektiğini belgenin başında tek cümleyle belirtirsin.'},
  operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Belgeler','Sohbet','Raporlar'],
-  idle:['Dolum hattını izliyor','Stok sayımı','Sevkiyat planı'],
-  docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Stok sayım planı','Tedarikçi değerlendirme formu','Sevkiyat ve lojistik planı','Fason üretim teklif hesabı'],
-  sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol, güvenlik bilgi formu), fason üretim siparişlerini, stok, tedarik, depo, lojistik ve kargo süreçlerini; Carenaparts\'ın depo ve sevkiyat işlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin.'},
- satis:{n:'Zeynep',r:'Satış & Pazarlama Müdürü',room:'Satış · Pazarlama',c:'#2f6fd1',h:'#2a1a12',tabs:['Pano','Rakip Analizi','Tasarım','Belgeler','Sohbet','Raporlar'],
-  idle:['Pazaryerlerini tarıyor','Bayi görüşmesi','Kampanya planı'],
-  docs:['Kampanya planı','Sosyal medya içerik takvimi','Bayilik teklif dosyası','B2B satış sunumu metni','Pazaryeri ürün açıklaması','E-posta kampanyası','Fiyatlandırma önerisi','Satış hedefleri ve prim planı'],
-  sys:'Sen Zeynep, Carena Group\'un satış ve pazarlama müdürüsün; ekibinde görsel tasarımcı Kerem var. Carenaparts\'ın B2B yedek parça satışını, OtoBakımEvi\'nin perakende satışını, Enacore\'un B2B, B2C ve bayilik satışını yönetirsin: pazaryerleri (Trendyol, Hepsiburada, Amazon), sosyal medya, kampanyalar, fiyatlandırma, bayi ağı, rakip ve pazar analizi. Bulguları ölçülü verir, tahmini doğrulanmış bilgiden ayırır, her analizi somut satış aksiyonlarıyla bitirirsin.'},
- arge:{n:'Can',r:'Ar-Ge & Ürün Müdürü',room:'Ar-Ge · Ürün',c:'#13a0a0',h:'#e2c08a',tabs:['Pano','Fikir Panosu','Belgeler','Sohbet','Raporlar'],
-  idle:['Yeni fikir düşünüyor','Formül notları','Ambalaj denemesi'],
-  docs:['Yeni ürün brifi','Formül geliştirme notu','Ürün test protokolü','Ambalaj ve etiket önerisi','Ürün yol haritası','Ürün gamı analizi'],
-  sys:'Sen Can, Carena Group\'un Ar-Ge ve ürün müdürüsün. Enacore oto bakım ürünlerinin geliştirilmesi (formül, performans, ambalaj, etiket, mevzuat uyumu), yeni ürün ve hizmet fikirleri, ürün gamı ve yol haritası senin alanın. Carenaparts ve OtoBakımEvi için de yeni ürün, kanal ve iş modeli fikirleri üretirsin. Fikirlerin uygulanabilir, ölçülebilir ve şirketin güçlü yanlarına dayalı olmasına dikkat eder, her fikre ilk somut adımı eklersin.'},
- toplanti:{n:'Toplantı Odası',r:'Tüm departmanlar bir arada',room:'Toplantı Odası',c:'#475569',h:'#333',tabs:['Toplantı','Raporlar'],idle:[]},
- ceo:{n:'Erhan',r:'CEO · Senin odan',room:'CEO Odası',c:'#14202b',h:'#222',tabs:['Genel Bakış','Şirket Notları'],idle:[]}
+  idle:['Dolum hattını izliyor','Hammadde kontrolü','Üretim planı'],
+  docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Hammadde ve ambalaj ihtiyaç listesi','Tedarikçi değerlendirme formu','Fason üretim teklif hesabı','Üretim maliyet analizi'],
+  sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol) ve fason üretim siparişlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin. Sevkiyat ve depo Lojistik\'in (Serkan) işidir.'},
+ toplanti:{n:'Toplantı Odası',r:'Tüm departmanlar bir arada',room:'Toplantı Salonu',c:'#475569',h:'#333',tabs:['Toplantı','Raporlar'],idle:[]},
+ ceo:{n:'Erhan',r:'CEO · Yönetim',room:'Yönetim · CEO',c:'#14202b',h:'#222',tabs:['Genel Bakış','Şirket Notları'],idle:[]}
 };
-const KEREM={n:'Kerem',c:'#e8962a',h:'#8a4b1c',idle:['Renk paleti seçiyor','Yeni afiş taslağı','Etiket tasarımı']};
-const ORDER=['asistan','muhasebe','ik','bt','hukuk','operasyon','satis','arge','toplanti','ceo'];
-const WORKERS=['asistan','muhasebe','ik','bt','hukuk','operasyon','satis','kerem','arge'];
+const DEPTS=['asistan','satis','b2b','eticaret','sosyal','katalog','arge','ihracat','lojistik','muhasebe','ik','bt','hukuk','operasyon'];
+const ORDER=[...DEPTS,'toplanti','ceo'];
+const WORKERS=DEPTS;
+const KEREM=STAFF.sosyal;
+
 const STYLE='Erhan Bey\'e hitap et. Türkçe, net, kısa ve uygulanabilir yaz; gereksiz giriş yapma. Başlık ve madde kullanabilirsin (## başlık, - madde, **kalın**). Rakam uydurma; veri yoksa açıkça söyle.';
 
 const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],prod:[],team:[],quotes:[],debts:[],queue:[]};
@@ -313,15 +339,21 @@ const busy={};const DRAFT={};
 const FLOORS=[
  {id:'z',lbl:'Z',name:'Zemin · Lobi ve Toplantı',keys:['asistan','toplanti'],main:'asistan'},
  {id:'1',lbl:'1',name:'Satış · Pazarlama',keys:['satis'],main:'satis'},
- {id:'2',lbl:'2',name:'Muhasebe',keys:['muhasebe'],main:'muhasebe'},
- {id:'3',lbl:'3',name:'İnsan Kaynakları',keys:['ik'],main:'ik'},
- {id:'4',lbl:'4',name:'Bilgi Teknolojileri',keys:['bt'],main:'bt'},
- {id:'5',lbl:'5',name:'Hukuk',keys:['hukuk'],main:'hukuk'},
- {id:'6',lbl:'6',name:'Ar-Ge · Ürün',keys:['arge'],main:'arge'},
- {id:'7',lbl:'7',name:'Yönetim · CEO',keys:['ceo'],main:'ceo'},
+ {id:'2',lbl:'2',name:'B2B · Bayi Portalı',keys:['b2b'],main:'b2b'},
+ {id:'3',lbl:'3',name:'E-Ticaret · Pazaryeri',keys:['eticaret'],main:'eticaret'},
+ {id:'4',lbl:'4',name:'Sosyal Medya',keys:['sosyal'],main:'sosyal'},
+ {id:'5',lbl:'5',name:'Ürün · Teknik · Katalog',keys:['katalog'],main:'katalog'},
+ {id:'6',lbl:'6',name:'Ar-Ge · Ür-Ge',keys:['arge'],main:'arge'},
+ {id:'7',lbl:'7',name:'İthalat · İhracat · Gümrük',keys:['ihracat'],main:'ihracat'},
+ {id:'8',lbl:'8',name:'Lojistik · Depo',keys:['lojistik'],main:'lojistik'},
+ {id:'9',lbl:'9',name:'Muhasebe',keys:['muhasebe'],main:'muhasebe'},
+ {id:'10',lbl:'10',name:'İnsan Kaynakları',keys:['ik'],main:'ik'},
+ {id:'11',lbl:'11',name:'Bilgi Teknolojileri',keys:['bt'],main:'bt'},
+ {id:'12',lbl:'12',name:'Hukuk',keys:['hukuk'],main:'hukuk'},
+ {id:'13',lbl:'13',name:'Yönetim · CEO',keys:['ceo'],main:'ceo'},
  {id:'f',lbl:'Fabrika',name:'Üretim Tesisi · Operasyon',keys:['operasyon'],main:'operasyon'}
 ];
-const floorOf=k=>FLOORS.find(f=>f.keys.includes(k==='kerem'?'satis':k))?.id;
+const floorOf=k=>FLOORS.find(f=>f.keys.includes(k==='kerem'?'sosyal':k))?.id;
 let VIEW='bina',FP={};
 const rot=(d,x,y)=>`rotate(${({up:0,down:180,left:-90,right:90})[d]||0} ${x} ${y})`;
 function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
@@ -382,8 +414,8 @@ const DEFS=`<defs>
 
 function buildBuilding(){
   const TX=420,TW=360,GY=790;let s=DEFS;
-  s+=`<rect width="1200" height="860" fill="url(#sky)"/>`;
-  const r=rng(7);let st='';for(let i=0;i<70;i++)st+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*420).toFixed(0)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff"/>`;
+  s+=`<rect y="-300" width="1200" height="1160" fill="url(#sky)"/>`;
+  const r=rng(7);let st='';for(let i=0;i<110;i++)st+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*720-300).toFixed(0)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff"/>`;
   s+=`<g id="stars" opacity="0">${st}</g><circle id="sun" cx="1060" cy="110" r="26" fill="#ffd34d"/>`;
   s+=`<g id="clouds" fill="#fff" opacity=".85"><ellipse cx="180" cy="120" rx="70" ry="16"/><ellipse cx="230" cy="108" rx="40" ry="14"/><ellipse cx="880" cy="80" rx="80" ry="15"/><ellipse cx="930" cy="70" rx="40" ry="12"/></g>`;
   // far city
@@ -399,7 +431,7 @@ function buildBuilding(){
   // flags + path
   s+=`<path d="M570 790 L560 826 H640 L630 790z" fill="#d9d4c7"/>${[0,1,2].map(i=>`<line x1="${470+i*18}" y1="700" x2="${470+i*18}" y2="790" stroke="#adb5bd" stroke-width="2"/><rect x="${471+i*18}" y="702" width="16" height="11" fill="${['#ff5a36','#fff','#14202b'][i]}"/>`).join('')}`;
   // tower body: top & side faces
-  const top=704-7*70;
+  const NF=FLOORS.filter(f=>f.id!=='f'&&f.id!=='z').length,top=704-NF*70;
   s+=`<polygon points="${TX},${top-14} ${TX+34},${top-32} ${TX+TW+34},${top-32} ${TX+TW},${top-14}" fill="#5b6b79"/><polygon points="${TX+TW},${top-14} ${TX+TW+34},${top-32} ${TX+TW+34},${GY-18} ${TX+TW},${GY}" fill="#2b3640"/>`;
   s+=`<rect x="${TX-4}" y="${top-14}" width="${TW+8}" height="14" fill="#cfd6dd"/>`;
   s+=`<g><line x1="${TX+TW-20}" y1="${top-90}" x2="${TX+TW-20}" y2="${top-30}" stroke="#868e96" stroke-width="3"/><circle class="blink" cx="${TX+TW-20}" cy="${top-92}" r="4" fill="#fa5252"/>
@@ -443,7 +475,7 @@ function buildBuilding(){
   s+=[330,560,660,1020].map(x=>`<line x1="${x}" y1="740" x2="${x}" y2="796" stroke="#495057" stroke-width="3"/><rect x="${x-7}" y="736" width="14" height="5" rx="2" fill="#495057"/><circle class="lamppost" cx="${x}" cy="742" r="5" fill="#ffe6a8" opacity="0"/>`).join('');
   s+=`<rect x="0" y="794" width="1200" height="10" fill="#3f7a3a"/><rect x="0" y="804" width="1200" height="12" fill="#ced4da"/><rect x="0" y="816" width="1200" height="44" fill="#495057"/>${Array.from({length:20},(_,i)=>`<rect x="${i*64}" y="836" width="34" height="4" fill="#fff" opacity=".7"/>`).join('')}`;
   s+=`<g class="car">${car(0,846,'#f08c00')}</g><g class="car2">${car(0,830,'#e9ecef',true)}</g>`;
-  s+=`<rect id="nightveil" width="1200" height="860" fill="#0b1640" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>`;
+  s+=`<rect id="nightveil" y="-300" width="1200" height="1160" fill="#0b1640" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>`;
   s+=`<g id="litlayer" pointer-events="none" opacity="0">${litSvg}</g>`;
   s+=plq;
   return s;
@@ -489,6 +521,30 @@ const SPECIAL={
    <rect x="${x+360}" y="${y+60}" width="84" height="150" rx="3" fill="#dee2e6" stroke="#868e96"/><rect x="${x+368}" y="${y+70}" width="68" height="70" fill="#7fd4ff" opacity=".35"/><text x="${x+402}" y="${y+180}" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#495057">ÇEKER OCAK</text></g>`,
 };
 
+const scr=(x,y,w,h,c,seed)=>{const r=rng(seed);let pts=[];for(let i=0;i<8;i++)pts.push(`${(x+6+i*(w-12)/7).toFixed(1)},${(y+h-8-r()*(h-16)).toFixed(1)}`);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#1d2630"/><polyline class="scr" points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>`};
+const parcel=(x,y,w=26,h=20)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d9b382" stroke="#a37e4a"/><line x1="${x}" y1="${y+h/2}" x2="${x+w}" y2="${y+h/2}" stroke="#a37e4a" opacity=".6"/>`;
+Object.assign(SPECIAL,{
+ satis:(x,y)=>zone(x,y,460,260,'SUNUM ODASI · SHOWROOM','#efe6d8','wood',['b',200])+`<g filter="url(#sh)">${[0,1].map(r=>`<rect x="${x+20}" y="${y+24+r*56}" width="250" height="22" fill="#6f4e33"/>${Array.from({length:10},(_,i)=>bottle(x+26+i*24,y+26+r*56,['#ff5a36','#13a0a0','#2f6fd1','#ffd34d'][(i+r)%4],15)).join('')}`).join('')}
+   <rect x="${x+300}" y="${y+14}" width="140" height="8" fill="#1d2630"/><rect class="scr" x="${x+304}" y="${y+16}" width="132" height="4" fill="#7fd4ff"/><rect x="${x+310}" y="${y+60}" width="120" height="120" rx="10" fill="#8f6440" stroke="#6b4a2e"/>${[0,1,2].map(i=>seat(x+290,y+80+i*40,'right','#5b6470',.7)+seat(x+450,y+80+i*40,'left','#5b6470',.7)).join('')}${plant(x+30,y+200,13)}</g>`,
+ b2b:(x,y)=>zone(x,y,460,260,'BAYİ OPERASYON MERKEZİ','#dde4ea','carpet',['b',200])+`<g filter="url(#sh)"><rect x="${x+20}" y="${y+14}" width="300" height="90" rx="4" fill="#1d2630"/><path d="M${x+40} ${y+80}q40-40 80-10t70-20 60 10 50-20" fill="none" stroke="#5c940d" stroke-width="2" opacity=".8"/>${[[60,70],[110,52],[170,74],[230,46],[290,66]].map(([a,b])=>`<circle class="blink" style="animation-delay:${a/100}s" cx="${x+a}" cy="${y+b}" r="4" fill="#8ce99a"/>`).join('')}<text x="${x+30}" y="${y+32}" font-family="Inter" font-size="10" font-weight="700" fill="#8ce99a">BAYİ AĞI</text>
+   ${scr(x+340,y+14,100,60,'#ffd43b',21)}${desk(x+120,y+180,120,50,'up',2)}${seat(x+120,y+222,'up')}${person(x+120,y+220,NPCC[1],NPCH[2],'up',true,.3)}${cabinet(x+400,y+150,40,44)}${cabinet(x+400,y+200,40,44)}${plant(x+30,y+230,12)}</g>`,
+ eticaret:(x,y)=>zone(x,y,460,260,'ÜRÜN ÇEKİM VE LİSTELEME','#efe9df','tile',['b',200])+`<g filter="url(#sh)">${scr(x+20,y+14,130,70,'#f08c00',31)}${scr(x+160,y+14,130,70,'#40c057',32)}${scr(x+300,y+14,130,70,'#7fd4ff',33)}
+   <rect x="${x+40}" y="${y+120}" width="150" height="90" rx="6" fill="#fff" stroke="#ced4da"/>${[0,1,2,3].map(i=>bottle(x+60+i*30,y+150,['#ff5a36','#13a0a0','#2f6fd1','#ffd34d'][i],26)).join('')}<circle cx="${x+30}" cy="${y+110}" r="16" fill="#f8f9fa" stroke="#adb5bd"/><circle cx="${x+210}" cy="${y+110}" r="16" fill="#f8f9fa" stroke="#adb5bd"/>
+   ${desk(x+330,y+170,120,50,'up',2)}${seat(x+330,y+212,'up')}${person(x+330,y+210,NPCC[4],NPCH[1],'up',true,.6)}</g>`,
+ sosyal:(x,y)=>zone(x,y,460,260,'İÇERİK STÜDYOSU','#efe6d8','wood',['b',200])+`<g filter="url(#sh)"><rect x="${x+14}" y="${y+10}" width="10" height="200" fill="#fff" stroke="#ccc"/>${['#ff5a36','#13a0a0','#ffd34d','#14202b','#8a5cd1','#2f6fd1','#40c057'].map((c,i)=>`<rect x="${x+16}" y="${y+16+i*27}" width="6" height="22" fill="${c}"/>`).join('')}
+   <rect x="${x+260}" y="${y+100}" width="150" height="90" rx="4" fill="#fff" stroke="#ced4da"/>${[0,1,2,3].map(i=>bottle(x+280+i*30,y+130,['#ff5a36','#13a0a0','#2f6fd1','#ffd34d'][i],24)).join('')}<circle cx="${x+270}" cy="${y+50}" r="18" fill="#f8f9fa" stroke="#adb5bd"/><circle cx="${x+400}" cy="${y+50}" r="18" fill="#f8f9fa" stroke="#adb5bd"/><rect x="${x+330}" y="${y+40}" width="10" height="30" fill="#495057"/>
+   <path d="M${x+60} ${y+240}l18-40 18 40" fill="none" stroke="#6f4e33" stroke-width="3"/><rect x="${x+62}" y="${y+186}" width="32" height="26" fill="#fff" stroke="#999"/><path d="M${x+66} ${y+204}q6-12 11-4t11-6" fill="none" stroke="#ff5a36" stroke-width="2"/>
+   ${desk(x+150,y+120,150,56,'up',2)}${seat(x+150,y+166,'up')}${person(x+150,y+164,NPCC[3],NPCH[4],'up',true,.2)}<ellipse cx="${x+420}" cy="${y+230}" rx="24" ry="18" fill="#e8962a" opacity=".85"/></g>`,
+ katalog:(x,y)=>zone(x,y,460,260,'NUMUNE VE KATALOG ARŞİVİ','#e6e2da','tile',['b',200])+`<g filter="url(#sh)">${[0,1,2].map(r=>`<rect x="${x+20}" y="${y+20+r*62}" width="280" height="40" fill="#adb5bd" stroke="#868e96"/>${Array.from({length:8},(_,i)=>`<rect x="${x+24+i*34}" y="${y+24+r*62}" width="30" height="32" rx="2" fill="${['#4c6ef5','#fab005','#fa5252','#40c057'][(i+r)%4]}" opacity=".55"/>`).join('')}`).join('')}
+   <rect x="${x+330}" y="${y+30}" width="110" height="80" rx="4" fill="#fff" stroke="#ced4da"/><circle cx="${x+360}" cy="${y+70}" r="14" fill="#495057"/><circle cx="${x+360}" cy="${y+70}" r="7" fill="#adb5bd"/><rect x="${x+390}" y="${y+56}" width="36" height="28" rx="3" fill="#868e96"/>${desk(x+380,y+190,110,50,'up',2)}${seat(x+380,y+232,'up')}${person(x+380,y+230,NPCC[6],NPCH[0],'up',true,.5)}</g>`,
+ ihracat:(x,y)=>zone(x,y,460,260,'DIŞ TİCARET OPERASYON','#dde4ea','carpet',['b',200])+`<g filter="url(#sh)"><rect x="${x+20}" y="${y+14}" width="280" height="110" rx="4" fill="#bcd3ea"/><path d="M${x+40} ${y+70}q30-30 60-10t50-20 50 10 40-10 40 20" fill="none" stroke="#0b7285" stroke-width="3" opacity=".6"/>${[[70,60],[140,46],[200,70],[260,52]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="5" fill="#ff5a36"/>`).join('')}<path d="M${x+70} ${y+60}Q${x+160} ${y+10} ${x+260} ${y+52}" fill="none" stroke="#14202b" stroke-dasharray="4 3"/>
+   ${[0,1,2].map(i=>`<line x1="${x+330+i*30}" y1="${y+20}" x2="${x+330+i*30}" y2="${y+80}" stroke="#adb5bd" stroke-width="2"/><rect x="${x+331+i*30}" y="${y+22}" width="20" height="13" fill="${['#e03131','#1c7ed6','#fab005'][i]}"/>`).join('')}${cabinet(x+20,y+150,40,44)}${cabinet(x+66,y+150,40,44)}${cabinet(x+112,y+150,40,44)}
+   ${desk(x+300,y+190,120,50,'up')}${seat(x+300,y+232,'up')}${person(x+300,y+230,NPCC[8],NPCH[3],'up',true,.4)}${printer(x+420,y+140)}</g>`,
+ lojistik:(x,y)=>zone(x,y,460,260,'SEVKİYAT KONTROL MERKEZİ','#d5dbe2','carpet',['b',200])+`<g filter="url(#sh)">${scr(x+20,y+14,200,80,'#a0522d',41)}${scr(x+230,y+14,200,80,'#40c057',42)}<path d="M${x+40} ${y+70}l40-20 40 10 50-24" fill="none" stroke="#ffd43b" stroke-width="2"/>
+   <rect x="${x+20}" y="${y+130}" width="170" height="90" rx="3" fill="#c3cbcc" stroke="#868e96"/>${[0,1,2,3,4,5].map(i=>parcel(x+28+(i%3)*54,y+140+Math.floor(i/3)*38,46,30)).join('')}
+   ${desk(x+330,y+180,120,50,'up',2)}${seat(x+330,y+222,'up')}${person(x+330,y+220,NPCC[2],NPCH[5],'up',true,.1)}${printer(x+410,y+120)}</g>`,
+});
+
 function buildFloor(id){
   FP={};let s=shell(),hs='';const f=FLOORS.find(x=>x.id===id);const k=f.main;
   if(id==='z'){
@@ -506,7 +562,7 @@ function buildFloor(id){
     s+=`<g class="mtg" id="mtg">${['muhasebe','ik','bt','hukuk','operasyon','satis','asistan','arge'].map((kk,i)=>person(tcx+seats[i][0],tcy+seats[i][1]+(seats[i][1]<0?-2:seats[i][1]>0?2:0),STAFF[kk].c,STAFF[kk].h,seats[i][2],false)).join('')}</g>`;
     s+=outer()+staffLayer()+nightLayer();
     hs=hotspot('asistan',30,300,1140,430,380,470,440,200)+hotspot('toplanti',700,30,470,260,700,30,470,260)+hotspot('asistan',30,30,650,260,30,30,650,260).replace('id="bd-asistan"','id="bd-x"');
-  } else if(id==='7'){
+  } else if(k==='ceo'){
     s+=zone(30,30,640,270,'CEO ODASI · ERHAN ÖZYAKIŞIR','#d7bf9c','wood',['b',560]);
     s+=rug(120,150,360,110,'#14202b')+`<g filter="url(#sh)">${desk(300,96,200,62,'down')}${seat(300,50,'down','#3a2a20',1.3)}${seat(260,160,'up','#5b6470',.85)}${seat(340,160,'up','#5b6470',.85)}<rect x="262" y="108" width="76" height="10" rx="2" fill="#d4af37"/>${sofa(480,60,150,'#6b4a35','down')}${sofa(480,196,150,'#6b4a35')}${ctable(510,122,90,40)}${shelfV(40,60,200)}${plant(640,50,13)}${plant(60,270,12)}</g><text x="300" y="116" text-anchor="middle" font-size="7" font-weight="700" fill="#14202b" font-family="Inter">ERHAN ÖZYAKIŞIR</text>`;
     s+=zone(690,30,480,270,'YÖNETİM KURULU SALONU','#dde2e7','carpet',['b',24])+`<g filter="url(#sh)">${[-150,-90,-30,30,90,150].map(dx=>seat(930+dx,100,'down','#3d4652',.85)+seat(930+dx,210,'up','#3d4652',.85)).join('')}<rect x="760" y="118" width="340" height="74" rx="14" fill="#5a3e28" stroke="#3b2818" stroke-width="2"/><rect x="1160" y="110" width="6" height="90" fill="#1d2630"/></g>`;
@@ -531,20 +587,10 @@ function buildFloor(id){
     s+=outer()+staffLayer()+nightLayer();
     hs=hotspot('operasyon',30,30,1140,700,830,230,330,190);
   } else {
-    if(k==='satis'){
-      s+=managerOffice('satis');
-      s+=zone(370,30,460,260,'TASARIM STÜDYOSU · KEREM','#efe6d8','wood',['b',200])+`<g filter="url(#sh)">${desk(520,122,150,56,'down',2)}${seat(520,76,'down')}<rect x="384" y="40" width="10" height="200" fill="#fff" stroke="#ccc"/>${['#ff5a36','#13a0a0','#ffd34d','#14202b','#8a5cd1','#2f6fd1','#40c057'].map((c,i)=>`<rect x="386" y="${46+i*27}" width="6" height="22" fill="${c}"/>`).join('')}<rect x="650" y="130" width="140" height="80" rx="4" fill="#fff" stroke="#ced4da"/>${[0,1,2,3].map(i=>bottle(670+i*28,160,['#ff5a36','#13a0a0','#2f6fd1','#ffd34d'][i],24)).join('')}<circle cx="660" cy="80" r="16" fill="#f8f9fa" stroke="#adb5bd"/><circle cx="780" cy="80" r="16" fill="#f8f9fa" stroke="#adb5bd"/><path d="M430 270l18-40 18 40" fill="none" stroke="#6f4e33" stroke-width="3"/><rect x="432" y="216" width="32" height="26" fill="#fff" stroke="#999"/></g>`;
-      FP.kerem=[520,80,56,'down'];
-      s+=meetingRoom();
-      s+=core()+kitchen(30,310)+lounge(910,310);
-      s+=openOffice(30,490,620,240,'SATIŞ EKİBİ',11,[1,1,1,0],[1,0,1,1]);
-      s+=zone(670,490,500,240,'SHOWROOM','#efe6d8','wood')+`<g filter="url(#sh)">${[0,1,2].map(r=>`<rect x="700" y="${520+r*60}" width="300" height="22" fill="#6f4e33"/>${Array.from({length:12},(_,i)=>bottle(708+i*24,522+r*60,['#ff5a36','#13a0a0','#2f6fd1','#ffd34d'][(i+r)%4],15)).join('')}`).join('')}<rect x="1040" y="540" width="100" height="120" rx="6" fill="#fff" stroke="#ced4da"/>${plant(1140,700,12)}</g>`;
-    } else {
-      s+=managerOffice(k)+SPECIAL[k](370,30)+meetingRoom()+core()+kitchen(30,310)+lounge(910,310);
-      const occ={muhasebe:[[1,1,0,1],[1,1,1,0]],ik:[[1,0,1,1],[0,1,1,0]],bt:[[1,1,1,1],[1,0,1,1]],hukuk:[[1,0,1,0],[0,1,1,0]],arge:[[1,1,0,1],[1,1,1,0]]}[k];
-      const lbl={muhasebe:'MUHASEBE EKİBİ',ik:'İK EKİBİ',bt:'BT DESTEK VE YAZILIM',hukuk:'HUKUK EKİBİ',arge:'AR-GE EKİBİ'}[k];
-      s+=openOffice(30,490,560,240,lbl,k.length*3,occ[0],[0,0,0,0])+openOffice(610,490,560,240,'',k.length*3+9,occ[1],[0,0,0,0]);
-    }
+    s+=managerOffice(k)+SPECIAL[k](370,30)+meetingRoom()+core()+kitchen(30,310)+lounge(910,310);
+    const occ={muhasebe:[[1,1,0,1],[1,1,1,0]],ik:[[1,0,1,1],[0,1,1,0]],bt:[[1,1,1,1],[1,0,1,1]],hukuk:[[1,0,1,0],[0,1,1,0]],arge:[[1,1,0,1],[1,1,1,0]],satis:[[1,1,1,0],[1,0,1,1]],b2b:[[1,1,0,1],[0,1,1,0]],eticaret:[[1,1,1,1],[1,0,1,0]],sosyal:[[1,0,1,1],[1,1,0,0]],katalog:[[1,1,0,0],[0,1,1,0]],ihracat:[[1,0,1,1],[0,1,0,1]],lojistik:[[1,1,1,0],[1,0,1,1]]}[k]||[[1,1,0,1],[1,0,1,0]];
+    const lbl=(STAFF[k].room.split(' · ')[0]+' ekibi').toLocaleUpperCase('tr-TR');
+    s+=openOffice(30,490,560,240,lbl,k.length*3,occ[0],[0,0,0,0])+openOffice(610,490,560,240,'',k.length*3+9,occ[1],[0,0,0,0]);
     s+=outer()+staffLayer()+nightLayer();
     hs=hotspot(k,30,30,1140,700,30,30,330,260);
   }
@@ -552,15 +598,15 @@ function buildFloor(id){
 }
 
 function renderLift(){
-  const order=['7','6','5','4','3','2','1','z','f'];
+  const order=[...FLOORS.filter(f=>f.id!=='f'&&f.id!=='z').map(f=>f.id).reverse(),'z','f'];
   $('lift').innerHTML=`<button class="wide ${VIEW==='bina'?'on':''}" data-v="bina">Bina</button>`+order.map(id=>{const f=FLOORS.find(x=>x.id===id);return `<button class="${id==='f'?'wide':''} ${VIEW===id?'on':''}" data-v="${id}" title="${esc(f.name)}" aria-label="${esc(f.lbl+' · '+f.name)}">${esc(id==='f'?'Fabrika':f.lbl)}</button>`}).join('');
   const f=FLOORS.find(x=>x.id===VIEW);
-  $('crumb').innerHTML=VIEW==='bina'?`Carena Group Genel Merkezi <small>7 kat · lobi · üretim tesisi</small>`:`<button data-v="bina">← Bina</button>${esc(f.id==='f'?'Fabrika':f.lbl==='Z'?'Zemin kat':f.lbl+'. kat')} · ${esc(f.name)}`;
+  $('crumb').innerHTML=VIEW==='bina'?`Carena Group Genel Merkezi <small>${FLOORS.length-2} kat · lobi · üretim tesisi</small>`:`<button data-v="bina">← Bina</button>${esc(f.id==='f'?'Fabrika':f.lbl==='Z'?'Zemin kat':f.lbl+'. kat')} · ${esc(f.name)}`;
   $('hint').textContent=VIEW==='bina'?'Bir kata dokun, kuşbakışı planını aç':'Odaya dokun, departmanla çalış';
 }
 function showView(v){
   VIEW=v;const svg=$('map');
-  if(v==='bina'){svg.setAttribute('viewBox','0 0 1200 860');svg.innerHTML=buildBuilding();svg.setAttribute('aria-label','Carena Group binası')}
+  if(v==='bina'){svg.setAttribute('viewBox','0 -300 1200 1160');svg.innerHTML=buildBuilding();svg.setAttribute('aria-label','Carena Group binası')}
   else{svg.setAttribute('viewBox','0 0 1200 760');svg.innerHTML=buildFloor(v);svg.setAttribute('aria-label',FLOORS.find(x=>x.id===v).name+' kat planı')}
   svg.classList.remove('fade');void svg.getBBox;requestAnimationFrame(()=>svg.classList.add('fade'));
   renderLift();updateLive();renderHome();snap();
@@ -607,7 +653,7 @@ function renderBubbles(){
     $('st-'+k)?.classList.toggle('busy',!!busy[k]);
   }
   const fc=$('fs-ceo');if(fc)fc.textContent='Erhan Bey\'in katı';
-  FLOORS.forEach(f=>$('fl-'+f.id)?.classList.toggle('fbusy',f.keys.some(k=>busy[k])||(f.id==='1'&&busy.kerem)));
+  FLOORS.forEach(f=>$('fl-'+f.id)?.classList.toggle('fbusy',f.keys.some(k=>busy[k])));
   const mg=$('mtg');if(mg)mg.style.opacity=busy.toplanti?1:0;
   renderMembers();
 }
@@ -799,6 +845,30 @@ function renderPano(k){
   return '';
 }
 
+/* ---------- DEPARTMAN KAYIT LİSTELERİ ---------- */
+const REC={
+ 'Bayiler':{col:'bayiler',dept:'b2b',one:'Bayi',fields:[{k:'name',l:'Bayi adı',req:1},{k:'city',l:'Şehir'},{k:'brand',l:'Marka',opt:['Enacore','Carenaparts','Her ikisi']},{k:'contact',l:'Yetkili / telefon'},{k:'note',l:'Not',ta:1}],status:['Aday','Görüşülüyor','Aktif','Pasif'],closed:['Pasif'],group:'city',groupL:'şehre göre'},
+ 'Kanallar':{col:'kanallar',dept:'eticaret',one:'Kanal',fields:[{k:'name',l:'Kanal',opt:['Trendyol','Hepsiburada','Amazon','N11','Pazarama','ÇiçekSepeti','enacore.com.tr','OtoBakımEvi web','Diğer']},{k:'store',l:'Mağaza adı'},{k:'brand',l:'Marka',opt:['Enacore','OtoBakımEvi','Carenaparts']},{k:'target',l:'Aylık ciro hedefi (₺)',num:1},{k:'note',l:'Not',ta:1}],status:['Planlanıyor','Kurulumda','Aktif','Durduruldu'],closed:['Durduruldu'],group:'brand',groupL:'markaya göre'},
+ 'İçerik Takvimi':{col:'icerik',dept:'sosyal',one:'İçerik',fields:[{k:'name',l:'Konu / başlık',req:1},{k:'date',l:'Yayın tarihi',type:'date'},{k:'platform',l:'Platform',opt:['Instagram','TikTok','YouTube','Facebook','LinkedIn','X']},{k:'brand',l:'Marka',opt:['Enacore','OtoBakımEvi','Carenaparts','Carena Group']},{k:'note',l:'Not',ta:1}],status:['Fikir','Hazırlanıyor','Onay bekliyor','Planlandı','Yayında'],closed:['Yayında'],group:'platform',groupL:'platforma göre',date:'date',dateL:'Yaklaşan yayınlar'},
+ 'Ürünler':{col:'urunler',dept:'katalog',one:'Ürün',fields:[{k:'name',l:'Ürün adı',req:1},{k:'code',l:'Ürün kodu'},{k:'brand',l:'Marka',opt:['Enacore','Carenaparts']},{k:'cat',l:'Kategori'},{k:'oem',l:'OEM / çapraz referans'},{k:'note',l:'Eksikler / not',ta:1}],status:['Taslak','Veri eksik','Aktif','Pasif'],closed:['Pasif'],group:'brand',groupL:'markaya göre'},
+ 'Dosyalar':{col:'distic',dept:'ihracat',one:'Dosya',fields:[{k:'name',l:'Dosya no / konu',req:1},{k:'dir',l:'Yön',opt:['İhracat','İthalat']},{k:'country',l:'Ülke'},{k:'party',l:'Karşı firma'},{k:'incoterm',l:'Teslim şekli',opt:['EXW','FCA','FOB','CFR','CIF','DAP','DDP']},{k:'date',l:'Tahmini yükleme / varış',type:'date'},{k:'note',l:'Not',ta:1}],status:['Teklif','Sipariş','Evrak hazırlanıyor','Gümrükte','Yolda','Tamamlandı'],closed:['Tamamlandı'],group:'country',groupL:'ülkeye göre',date:'date',dateL:'Yaklaşan yükleme ve varışlar'},
+ 'Sevkiyatlar':{col:'sevk',dept:'lojistik',one:'Sevkiyat',fields:[{k:'name',l:'Alıcı',req:1},{k:'city',l:'Şehir'},{k:'carrier',l:'Kargo / nakliye',opt:['Yurtiçi','Aras','MNG','Sürat','PTT','UPS','DHL','Ambar','Kendi aracımız']},{k:'track',l:'Takip no'},{k:'date',l:'Sevk tarihi',type:'date'},{k:'note',l:'İçerik / not',ta:1}],status:['Hazırlanıyor','Kargoya verildi','Yolda','Teslim edildi','Sorunlu'],closed:['Teslim edildi'],group:'carrier',groupL:'firmaya göre',date:'date',dateL:'Son sevkiyatlar'}
+};
+const recOf=dept=>Object.entries(REC).find(([,r])=>r.dept===dept);
+function recForm(t){const r=REC[t];return `<form class="f" id="recF" data-t="${esc(t)}">${r.fields.map(f=>`<label>${esc(f.l)}${f.ta?`<textarea id="r_${f.k}" data-keep>${keep('r_'+f.k)}</textarea>`:f.opt?`<select id="r_${f.k}">${opt(f.opt,f.opt[0])}</select>`:`<input id="r_${f.k}" ${f.type?`type="${f.type}"`:''} ${f.num?'inputmode="decimal"':''} ${f.req?'required':''} data-keep value="${keep('r_'+f.k)}">`}</label>`).join('')}<button class="btn">${esc(r.one)} ekle</button></form><div id="list"></div>`}
+function recList(t){const r=REC[t],a=[...(D[r.col]||[])].sort((x,y)=>(r.closed.includes(x.status)-r.closed.includes(y.status))||(y.at-x.at));
+  return a.length?a.map(x=>`<div class="item ${r.closed.includes(x.status)?'done':''}"><div class="grow"><b>${esc(x.name)}</b><small>${r.fields.filter(f=>f.k!=='name'&&f.k!=='note'&&x[f.k]).map(f=>`<span class="tag">${esc(f.type==='date'?fmtD(x[f.k]):x[f.k])}</span>`).join('')}</small>${x.note?`<div style="font-size:14px;margin-top:4px">${esc(x.note)}</div>`:''}<div class="btns" style="margin-top:8px"><select data-rst="${r.col}/${esc(x.id)}" aria-label="Durum" style="width:auto;padding:6px">${opt(r.status,x.status)}</select></div></div><button class="del" data-del="${r.col}/${esc(x.id)}" aria-label="Sil">×</button></div>`).join('')
+   :`<p class="empty">Henüz ${esc(r.one.toLocaleLowerCase('tr-TR'))} kaydı yok. Yukarıdan ilkini ekle.</p>`}
+function recPano(dept){const e=recOf(dept);if(!e)return '';const [t,r]=e,a=D[r.col]||[],open=a.filter(x=>!r.closed.includes(x.status));
+  const cnt=(arr,f)=>Object.entries(arr.reduce((o,x)=>{const v=x[f]||'—';o[v]=(o[v]||0)+1;return o},{})).map(([l,v])=>({l,v})).sort((p,q)=>q.v-p.v);
+  let h=cards([['Toplam '+r.one.toLocaleLowerCase('tr-TR'),String(a.length)],['Açık / aktif süreçte',String(open.length)],[r.closed[0],String(a.length-open.length)]]);
+  h+=sec(t+' · duruma göre',hbars(r.status.map(s=>({l:s,v:a.filter(x=>x.status===s).length})),x=>x,STAFF[dept].c));
+  h+=sec(t+' · '+r.groupL,hbars(cnt(a,r.group).slice(0,8),x=>x,STAFF[dept].c));
+  if(r.date){const t2=today();const up=open.filter(x=>x[r.date]).sort((p,q)=>p[r.date].localeCompare(q[r.date]));h+=sec(r.dateL,up.slice(0,8).map(x=>`<div class="item"><div class="grow"><b>${esc(x.name)}</b><small>${x[r.date]<t2?'<span class="tag hot">Tarihi geçti</span>':''}<span class="tag">${esc(x.status)}</span>${fmtD(x[r.date])}</small></div></div>`).join('')||'<p class="empty">Tarihli kayıt yok.</p>')}
+  if(dept==='b2b'){const q=D.quotes,pen=q.filter(x=>!x.status||x.status==='pending');h+=sec('Teklifler',cards([['Bekleyen teklif',String(pen.length)],['Kabul edilen',String(q.filter(x=>x.status==='accepted').length),'pos']])+`<div class="btns">${openMod('teklifler','Teklifleri aç')}</div>`)}
+  if(dept==='eticaret'){const s2=D.fin.filter(f=>f.sale),mo=today().slice(0,7),ms=lastMonths(6),sm=a2=>a2.reduce((x,f)=>x+(+f.amount||0),0);h+=sec('Toplam satışlar (son 6 ay)',vbars2(ms,ms.map(m=>sm(s2.filter(f=>f.date.startsWith(m.k)))),ms.map(m=>sm(D.fin.filter(f=>f.type==='tahsilat'&&f.date.startsWith(m.k)))),'Satış','Tahsilat'))}
+  return h+`<p class="note">Kayıt eklemek ve durum güncellemek için <b>${esc(t)}</b> sekmesini kullan.</p>`}
+
 /* ---------- DRAWER ---------- */
 let openRep=null;
 let sideOn=false;
@@ -820,7 +890,9 @@ const keep=id=>esc(DRAFT[id]||'');
 
 function renderTab(){
   const B=$('dBody');const k=cur;let h='';
-  if(tab==='Pano'){
+  if(REC[tab]){
+    h=recForm(tab);
+  } else if(tab==='Pano'){
     h=`<div id="list"></div>`;
   } else if(tab==='Sohbet'){
     h=`<div class="msgs" id="msgs"></div><form class="chatbar" id="chatF"><textarea id="chatIn" data-keep placeholder="${esc(STAFF[k].n)}'e yaz…" aria-label="Mesaj">${keep('chatIn')}</textarea><button class="btn">Gönder</button></form><div class="btns"><button class="btn alt" id="toRep" type="button">Son yanıtı rapora kaydet</button><button class="btn alt" id="clrChat" type="button">Sohbeti temizle</button></div>`;
@@ -884,7 +956,8 @@ function renderList(){
   if(!cur)return;const L=$('list');const k=cur;
   if(sideOn)renderMsgs();
   if(tab==='Sohbet'){renderMsgs();return}
-  if(tab==='Pano'&&L){L.innerHTML=renderPano(k)}
+  if(tab==='Pano'&&L){L.innerHTML=renderPano(k)||recPano(k)}
+  if(REC[tab]&&L){L.innerHTML=recList(tab)}
   if(tab==='Görevler'&&L){
     const ts=[...D.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,120);
     L.innerHTML=ts.length?ts.map(t=>{const late=!t.done&&t.due&&t.due<today(),tod=!t.done&&t.due===today();return `<div class="item ${t.done?'done':''}"><input type="checkbox" class="chk" data-done="${esc(t.id)}" ${t.done?'checked':''} aria-label="Tamamlandı"><div class="grow"><b>${esc(t.title)}</b><small>${late?'<span class="tag hot">Gecikti</span>':tod?'<span class="tag flag">Bugün</span>':''}<span class="tag">${esc(who(t.owner||'asistan').n)}</span><span class="tag">${esc(t.company||'')}</span>${t.priority==='yüksek'?'<span class="tag hot">Yüksek</span>':''}${t.due?fmtD(t.due):''}${t.time?' '+esc(t.time):''}</small></div><button class="del" data-del="tasks/${esc(t.id)}" aria-label="Sil">×</button></div>`}).join(''):'<p class="empty">Görev yok. Yukarıdan ilk görevi ver; Defne takip edip hatırlatır.</p>';
@@ -978,6 +1051,7 @@ function bindTab(){
   };
   B.onchange=async e=>{const t=e.target;
     if(t.dataset.done){const done=t.checked;try{await db.doc('tasks/'+t.dataset.done).update({done,doneAt:done?Date.now():null});if(done){const tk=D.tasks.find(x=>x.id===t.dataset.done);addLog('asistan','"'+(tk?.title||'')+'" görevini tamamlandı olarak işaretledi.')}}catch(er){}}
+    if(t.dataset.rst){const [c,id]=t.dataset.rst.split('/');try{await db.doc(t.dataset.rst).update({status:t.value});const e=Object.values(REC).find(r=>r.col===c);const x=(D[c]||[]).find(y=>y.id===id);addLog(e.dept,(x?.name||'')+' → '+t.value)}catch(er){}}
     if(t.dataset.bst){try{await db.doc('bt/'+t.dataset.bst).update({status:t.value});const x=D.bt.find(y=>y.id===t.dataset.bst);addLog('bt','"'+(x?.title||'')+'" talebi: '+t.value)}catch(er){}}
     if(t.dataset.pst){try{await db.doc('prod/'+t.dataset.pst).update({status:t.value});const x=D.prod.find(y=>y.id===t.dataset.pst);addLog('operasyon',(x?.product||'')+' iş emri: '+t.value)}catch(er){}}
     if(t.dataset.ist){try{await db.doc('ideas/'+t.dataset.ist).update({status:t.value});const i=D.ideas.find(x=>x.id===t.dataset.ist);addLog('arge','"'+(i?.title||'')+'" fikrinin durumu: '+t.value)}catch(er){}}
@@ -987,6 +1061,7 @@ function bindTab(){
     if(f.id==='taskF'){const title=$('tTitle').value.trim();if(!title)return;await saveTask({title,due:$('tDue').value,time:$('tTime').value,company:$('tCo').value,priority:$('tPr').value});$('tTitle').value='';DRAFT.tTitle='';toast('asistan','Not aldım: "'+title+'". Zamanı gelince hatırlatırım.');}
     if(f.id==='finF')await saveFin(btn);
     if(f.id==='stF'){const name=$('pName').value.trim();if(!name)return;await db.collection('staff').doc(uid()).set({name,title:$('pTitle').value.trim(),company:$('pCo').value,start:$('pStart').value,status:$('pSt').value,at:Date.now()});addLog('ik',name+' personel listesine eklendi.');$('pName').value=$('pTitle').value='';DRAFT.pName=DRAFT.pTitle=''}
+    if(f.id==='recF'){const t=f.dataset.t,r=REC[t];const o={};for(const fd of r.fields){const el=$('r_'+fd.k);o[fd.k]=fd.num?(parseFloat(String(el.value).replace(/\./g,'').replace(',','.'))||0):el.value.trim()}if(!o.name){toast(r.dept,'Önce '+r.fields[0].l.toLocaleLowerCase('tr-TR')+' gir.');return}o.status=r.status[0];o.at=Date.now();await db.collection(r.col).doc(uid()).set(o);addLog(r.dept,r.one+' eklendi: '+o.name);r.fields.forEach(fd=>{const el=$('r_'+fd.k);if(!fd.opt){el.value='';DRAFT['r_'+fd.k]=''}});toast(r.dept,r.one+' kaydedildi: '+o.name)}
     if(f.id==='docF')await runDoc(btn);
     if(f.id==='btF'){const title=$('bTitle').value.trim();if(!title)return;const pr=$('bPr').value;await db.collection('bt').doc(uid()).set({title,sys:$('bSys').value,priority:pr,note:$('bNote').value.trim(),status:'Açık',at:Date.now()});addLog('bt','Yeni talep aldı: "'+title+'"');toast('bt',pr==='yüksek'?'Yüksek öncelikli talebi aldım, hemen bakıyorum. Çözüm için "Burak çözüm önersin"e bas.':'Talebi aldım.');['bTitle','bNote'].forEach(i=>{$(i).value='';DRAFT[i]=''})}
     if(f.id==='prF'){const product=$('oProd').value.trim();const qty=parseFloat(String($('oQty').value).replace(',','.'));if(!product||!(qty>0)){toast('operasyon','Ürün ve geçerli bir miktar gir.');return}const due=$('oDue').value,kind=$('oKind').value,cust=$('oCust').value.trim();
@@ -1022,17 +1097,16 @@ async function runDoc(btn){const k=cur,S=STAFF[k],type=$('dType').value,pos=$('d
   await withBtn(btn,S.n+' yazıyor…',async()=>{const r=await ask(k,`${co} için "${type}" hazırla.${pos?' Konu / detay: '+pos+'.':''}${note?' Notlar: '+note:''} Kullanıma hazır, eksiksiz bir belge yaz; doldurulması gereken yerleri [ ] ile göster.`);await addReport(k,type+(pos?' · '+pos:'')+' · '+co,r.text);addLog(k,type+' hazırladı'+(pos?' ('+pos+')':'')+'.');if($('out'))$('out').innerHTML='<div class="md">'+md(r.text)+'</div>';toast(k,'Belge hazır, Raporlar\'a da kaydettim.')})}
 async function runDesign(btn){const co=$('gCo').value,fmt=$('gFmt').value,brief=$('gBrief').value.trim(),st=$('gStyle').value.trim();if(!brief)return;
   await withBtn(btn,'Kerem çiziyor…',async()=>{
-    const v=await ask('satis',`Bu işi ekipteki görsel tasarımcı Kerem yapıyor; Kerem olarak, bir tasarımcı gözüyle çalış.
-Marka: ${co}. Format: ${fmt}. Brief: ${brief}.${st?' Stil: '+st+'.':''}
+    const v=await ask('sosyal',`Marka: ${co}. Format: ${fmt}. Brief: ${brief}.${st?' Stil: '+st+'.':''}
 Sadece şu JSON'u döndür: {"title":"kısa başlık","concept":"konsept açıklaması, 3-5 cümle","palette":["#hex",... 4-5 renk],"fonts":"önerilen yazı tipleri","headline":"görseldeki ana başlık","copy":"gönderi/afiş metni ve hashtagler","svg":"<svg ...>...</svg>"}
-SVG kuralları: formata uygun viewBox (1:1 için 0 0 1080 1080, 9:16 için 0 0 1080 1920, A4 için 0 0 1240 1754, banner için 0 0 1600 600, etiket için 0 0 1000 700), sadece temel şekiller (rect, circle, ellipse, path, polygon, line, text, g, linearGradient, radialGradient), dış görsel/link/script/style etiketi yok, metinler font-family="Arial, sans-serif", ürün şişesi veya parçayı basit şekillerle çiz, toplam 12000 karakteri geçme.`,{json:true,tier:'complex',bk:'kerem',ctx:''});
+SVG kuralları: formata uygun viewBox (1:1 için 0 0 1080 1080, 9:16 için 0 0 1080 1920, A4 için 0 0 1240 1754, banner için 0 0 1600 600, etiket için 0 0 1000 700), sadece temel şekiller (rect, circle, ellipse, path, polygon, line, text, g, linearGradient, radialGradient), dış görsel/link/script/style etiketi yok, metinler font-family="Arial, sans-serif", ürün şişesi veya parçayı basit şekillerle çiz, toplam 12000 karakteri geçme.`,{json:true,tier:'complex',ctx:''});
     let svg=typeof v.svg==='string'&&v.svg.trim().startsWith('<svg')&&v.svg.length<60000?v.svg:'';
     const body=`## Konsept\n${v.concept||''}\n\n**Ana başlık:** ${v.headline||''}\n\n**Yazı tipleri:** ${v.fonts||''}\n\n## Metin\n${v.copy||''}`;
-    const id=await addReport('satis',(v.title||'Tasarım taslağı')+' · '+co,body,{svg,palette:Array.isArray(v.palette)?v.palette.slice(0,6).map(String):[]});
-    addLog('kerem',co+' için "'+(v.title||'yeni tasarım')+'" taslağını hazırladı.');
+    const id=await addReport('sosyal',(v.title||'Tasarım taslağı')+' · '+co,body,{svg,palette:Array.isArray(v.palette)?v.palette.slice(0,6).map(String):[]});
+    addLog('sosyal',co+' için "'+(v.title||'yeni tasarım')+'" taslağını hazırladı.');
     await new Promise(r=>setTimeout(r,250));const rep=D.reports.find(x=>x.id===id);
     if(rep&&$('out')){$('out').innerHTML=repHTML(rep);$('out').querySelector('details').open=true;hydrateArt($('out'))}
-    toast('kerem','Taslak hazır, Satış · Pazarlama raporlarına da kaydettim.');
+    toast('sosyal','Taslak hazır, Raporlar\'a da kaydettim.');
   })}
 async function runScan(btn){const co=$('sCo').value,foc=$('sFoc').value,riv=$('sRiv').value.trim();
   await withBtn(btn,'Zeynep tarıyor…',async()=>{
@@ -1086,19 +1160,24 @@ async function sendChat(btn){
 /* ---------- TEAM CHAT ---------- */
 const MENT=[
  {tag:'asistan',k:'asistan',al:['asistan','defne','sekreter']},
+ {tag:'satis',k:'satis',al:['satis','pazarlama','zeynep']},
+ {tag:'b2b',k:'b2b',al:['b2b','bayi','bayiportali','emre']},
+ {tag:'eticaret',k:'eticaret',al:['eticaret','pazaryeri','ece']},
+ {tag:'sosyal',k:'sosyal',al:['sosyal','sosyalmedya','kerem','tasarim','grafik']},
+ {tag:'katalog',k:'katalog',al:['katalog','teknik','ozan','urunkatalog']},
+ {tag:'arge',k:'arge',al:['arge','urge','urun','can']},
+ {tag:'ihracat',k:'ihracat',al:['ihracat','ithalat','gumruk','distic','deniz']},
+ {tag:'lojistik',k:'lojistik',al:['lojistik','depo','kargo','sevkiyat','serkan']},
  {tag:'muhasebe',k:'muhasebe',al:['muhasebe','murat','finans']},
  {tag:'ik',k:'ik',al:['ik','insankaynaklari','elif','hr']},
  {tag:'bt',k:'bt',al:['bt','it','burak','bilgiteknolojileri','bilgiislem']},
  {tag:'hukuk',k:'hukuk',al:['hukuk','selin','avukat']},
  {tag:'operasyon',k:'operasyon',al:['operasyon','uretim','hakan','fabrika']},
- {tag:'satis',k:'satis',al:['satis','pazarlama','zeynep']},
- {tag:'kerem',k:'kerem',al:['kerem','tasarim','grafik','tasarimci']},
- {tag:'arge',k:'arge',al:['arge','urun','can']},
  {tag:'herkes',k:'herkes',al:['herkes','ekip','tumu','hepsi','all']}
 ];
 const norm=t=>t.toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9]/g,'');
-const who=k=>k==='erhan'?{n:'Erhan',r:'CEO',c:'#14202b'}:k==='kerem'?{n:'Kerem',r:'Görsel Tasarımcı · Satış',c:KEREM.c}:STAFF[k]?{n:STAFF[k].n,r:STAFF[k].r,c:STAFF[k].c}:{n:k,r:'',c:'#999'};
-const chatKey=k=>k==='kerem'?'satis':k;
+const who=k=>(k==='kerem'&&(k='sosyal'),k==='erhan'?{n:'Erhan',r:'CEO',c:'#14202b'}:STAFF[k]?{n:STAFF[k].n,r:STAFF[k].r,c:STAFF[k].c}:{n:k,r:'',c:'#999'});
+const chatKey=k=>k==='kerem'?'sosyal':k;
 const typing=new Set();let tview='chat';
 function renderMembers(){
   const el=$('members');if(!el)return;
@@ -1110,7 +1189,7 @@ function renderTeam(){
   const ms=[...D.team].sort((a,b)=>a.at-b.at);
   box.innerHTML=ms.length?ms.map(m=>{const w=who(m.from);const me=m.from==='erhan';
     return `<div class="tm ${me?'me':''}"><div class="av" style="background:${w.c}">${esc(w.n[0])}</div><div class="bd"><div class="who">${esc(w.n)} <small>${me?'':esc(w.r)+' · '}${fmtT(m.at)}</small></div><div class="${me?'':'md'}">${me?hlMentions(esc(m.text)):hlMentions(md(m.text||''))}</div>${(m.actions||[]).map(a=>`<span class="act ${a.warn?'warn':''}">${esc(a.label)}</span>`).join('')}</div></div>`}).join('')
-    :`<div class="empty">Ekip burada. Bir departmana <b>@muhasebe</b>, <b>@hakan</b>, <b>@kerem</b> gibi etiketle yaz; o kişi cevap verir, istersen işi de kaydeder. Herkese sormak için <b>@herkes</b>. Etiket koymazsan Defne karşılar ve doğru kişiye yönlendirir.</div>`;
+    :`<div class="empty">Ekip burada. Bir departmana <b>@muhasebe</b>, <b>@hakan</b>, <b>@ece</b> gibi etiketle yaz; o kişi cevap verir, istersen işi de kaydeder. Herkese sormak için <b>@herkes</b>. Etiket koymazsan Defne karşılar ve doğru kişiye yönlendirir.</div>`;
   if(atBottom||ms.length&&ms[ms.length-1].from==='erhan')box.scrollTop=box.scrollHeight;
   $('typ').textContent=typing.size?[...typing].map(k=>who(k).n).join(', ')+' yazıyor…':'';
 }
@@ -1154,7 +1233,7 @@ $('tIn').addEventListener('keydown',e=>{
 $('tIn').addEventListener('blur',()=>setTimeout(()=>$('ac').classList.remove('on'),150));
 
 async function postTeam(m){if(!db)throw {message:'Veritabanı hazır değil.'};await db.collection('team').doc(uid()).set({...m,at:Date.now()})}
-const ALLOWED={asistan:['task'],muhasebe:['task','fin'],ik:['task'],bt:['task','bt'],hukuk:['task'],operasyon:['task','prod'],satis:['task'],kerem:['task'],arge:['task','idea']};
+const ALLOWED={asistan:['task'],muhasebe:['task','fin'],ik:['task'],bt:['task','bt'],hukuk:['task'],operasyon:['task','prod'],satis:['task'],sosyal:['task'],kerem:['task'],arge:['task','idea'],b2b:['task'],eticaret:['task'],katalog:['task'],ihracat:['task'],lojistik:['task']};
 const SCHEMA={
  task:'{"type":"task","title":"...","due":"YYYY-MM-DD veya boş","company":"Carena Group|Carenaparts|Enacore|OtoBakımEvi|Kişisel","priority":"yüksek|normal|düşük","owner":"asistan|muhasebe|ik|bt|hukuk|operasyon|satis|arge (işi kim yapacak)"}',
  fin:'{"type":"fin","kind":"gelir|gider","amount":12345.5,"cur":"TRY|EUR|USD","company":"Carena Group|Carenaparts|Enacore|OtoBakımEvi|Kişisel","cat":"kategori","desc":"açıklama","date":"YYYY-MM-DD"}',
@@ -1198,7 +1277,7 @@ async function deliver(k,q,v){
   if(acts.length)addLog(chatKey(k)==='satis'&&k==='kerem'?'kerem':k,'Ekip sohbetinden '+acts.length+' iş kaydetti.');
 }
 async function askEveryone(q){
-  const keys=['asistan','muhasebe','ik','bt','hukuk','operasyon','satis','arge'];
+  const keys=DEPTS;
   keys.forEach(k=>typing.add(k));renderTeam();
   try{
     const roster=keys.map(k=>`- ${k}: ${STAFF[k].n}, ${STAFF[k].r}`).join('\n');
@@ -1253,6 +1332,7 @@ function subscribe(){
   on('staff',db.collection('staff'),a=>D.staff=a.sort((x,y)=>x.at-y.at));
   on('team',db.collection('team').orderBy('at','desc').limit(80),a=>D.team=a);
   on('bt',db.collection('bt'),a=>D.bt=a);
+  Object.values(REC).forEach(r=>on(r.col,db.collection(r.col),a=>D[r.col]=a));
   on('prod',db.collection('prod'),a=>D.prod=a);
   on('ideas',db.collection('ideas').orderBy('at','desc').limit(200),a=>D.ideas=a);
   on('reports',db.collection('reports').orderBy('at','desc').limit(200),a=>D.reports=a);
