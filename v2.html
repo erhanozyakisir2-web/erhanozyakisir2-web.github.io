@@ -17,7 +17,7 @@ h3{margin:18px 0 8px}.w{border-left-color:#d98a0b}.r{border-left-color:#d93a3a}.
 <div id="fr"><div id="oz"></div></div>
 <div id="lgn"><div><h3 style="margin:0 0 8px">Carena Yönetim</h3><input id="e" type="email" placeholder="E-posta"><input id="p" type="password" placeholder="Şifre"><p id="le" style="color:#d93a3a;margin:4px 0"></p><button onclick="lgn()">Giriş yap</button></div></div>
 <script>
-firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});
+firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",messagingSenderId:"564205764303",storageBucket:"gider-takip-1993e.appspot.com",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});
 const MODS=[{k:'ofis',n:'Ofis',u:'v2-ofis.html'},{k:'ozet',n:'Özet'},{k:'finans',n:'Finans',u:'v2-finans.html'},{k:'gorevler',n:'Görevler',u:'v2-gorev.html'},{k:'teklifler',n:'Teklifler',u:'v2-teklif.html'},{k:'borclar',n:'Borçlar',u:'v2-borc.html'}];
 const $=i=>document.getElementById(i),fr=$('fr'),nav=$('nav');let cur=(location.hash||'').slice(1),U=null,refs=[],D={};
 if(!MODS.some(m=>m.k===cur))cur='ofis';
