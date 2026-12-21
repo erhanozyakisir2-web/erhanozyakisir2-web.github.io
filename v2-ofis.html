@@ -321,7 +321,7 @@ const STAFF={
   docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Hammadde ve ambalaj ihtiyaç listesi','Tedarikçi değerlendirme formu','Fason üretim teklif hesabı','Üretim maliyet analizi'],
   sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol) ve fason üretim siparişlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin. Sevkiyat ve depo Lojistik\'in (Serkan) işidir.'},
  toplanti:{n:'Toplantı Odası',r:'Tüm departmanlar bir arada',room:'Toplantı Salonu',c:'#475569',h:'#333',tabs:['Toplantı','Raporlar'],idle:[]},
- ceo:{n:'Erhan',r:'CEO · Yönetim',room:'Yönetim · CEO',c:'#14202b',h:'#222',tabs:['Genel Bakış','Şirket Notları'],idle:[]}
+ ceo:{n:'Erhan',r:'CEO · Yönetim',room:'Yönetim · CEO',c:'#14202b',h:'#222',tabs:['Genel Bakış','Claude Bağlantısı','Şirket Notları'],idle:[]}
 };
 const DEPTS=['asistan','satis','b2b','eticaret','sosyal','katalog','arge','ihracat','lojistik','muhasebe','ik','bt','hukuk','operasyon'];
 const ORDER=[...DEPTS,'toplanti','ceo'];
@@ -730,7 +730,7 @@ function md(t){
   if(inl)out+='</ul>';return out;
 }
 function toast(k,text){const el=document.createElement('div');el.className='toast';const S=k==='kerem'?KEREM:(STAFF[k]||STAFF.ceo);el.innerHTML=`<div class="av" style="background:${S.c}">${esc(S.n[0])}</div><div><b>${esc(S.n)}</b><br>${esc(text)}</div>`;$('toasts').appendChild(el);setTimeout(()=>el.remove(),7000)}
-async function enqueue(k,task){if(!db)return;try{await db.collection('queue').doc(uid()).set({dept:k,task:String(task).slice(0,4000),status:'bekliyor',at:Date.now()})}catch(e){}}
+async function enqueue(k,prompt,m={}){if(!db)return;try{await db.collection('queue').doc(uid()).set({dept:k,origin:m.origin||'tool',kind:m.kind||'rapor',title:m.title||'',web:!!m.web,prompt:String(prompt).slice(0,30000),status:'bekliyor',at:Date.now()});scheduleFire()}catch(e){}}
 async function addLog(k,text){if(!db)return;try{await db.collection('log').doc(uid()).set({dept:k,text,at:Date.now()})}catch(e){}}
 async function addReport(k,title,body,extra={}){if(!db)throw new Error('db');const id=uid();await db.collection('reports').doc(id).set({dept:k,title,body,at:Date.now(),source:'ofis',read:false,...extra});return id}
 function companyCtx(){
@@ -749,13 +749,14 @@ function ctxFor(k){
   if(k==='bt')return `BT TALEPLERİ:\n${D.bt.slice(0,40).map(t=>`- ${t.title} | ${t.sys} | ${t.priority} | ${t.status}`).join('\n')||'Talep yok.'}`;
   if(k==='operasyon')return `ÜRETİM / İŞ EMİRLERİ:\n${D.prod.slice(0,40).map(p=>`- ${p.product} | ${p.qty} ${p.unit} | ${p.kind}${p.customer?' ('+p.customer+')':''} | termin ${fmtD(p.due)} | ${p.status}`).join('\n')||'Kayıtlı iş emri yok.'}`;
   if(k==='satis')return `ŞİRKETLERİN SON 30 GÜN SATIŞ/GELİR KAYITLARI:\n${D.fin.filter(f=>f.type==='gelir').slice(0,30).map(f=>[f.date,f.amount,f.cur,f.company,f.cat].join('|')).join('\n')||'yok'}\n\nAR-GE FİKİRLERİ:\n${D.ideas.slice(0,10).map(i=>'- '+i.title+' ('+i.status+')').join('\n')||'yok'}`;
+  {const e=recOf(k);if(e){const [t,r]=e;return `${t.toLocaleUpperCase('tr-TR')} LİSTESİ:\n${(D[r.col]||[]).slice(0,40).map(x=>'- '+r.fields.map(f=>x[f.k]).filter(Boolean).join(' | ')+' | durum: '+x.status).join('\n')||'Kayıt yok.'}`}}
   if(k==='arge')return `MEVCUT FİKİRLER:\n${D.ideas.slice(0,30).map(i=>`- ${i.title} (${i.status})`).join('\n')||'yok'}`;
   return '';
 }
-function aiErr(e){const c=e?.code;if(c==='queued')return 'İş sıraya alındı. Claude bağlantısı kurulunca hazırlanıp buraya gelecek.';if(c==='not_granted')return 'Claude bu görünümde kullanılamıyor.';if(c==='rate_limited')return 'Çok sık istek gönderildi; biraz bekleyip tekrar dene.';return 'Bir sorun oldu: '+(e?.message||'bilinmeyen hata')}
+function aiErr(e){const c=e?.code;if(c==='queued')return claudeUrl()?'İş Claude\'a iletiliyor; birkaç dakika içinde Raporlar\'a gelecek.':'İş sıraya alındı. Claude bağlantısı kurulunca hazırlanacak.';if(c==='not_granted')return 'Claude bu görünümde kullanılamıyor.';if(c==='rate_limited')return 'Çok sık istek gönderildi; biraz bekleyip tekrar dene.';return 'Bir sorun oldu: '+(e?.message||'bilinmeyen hata')}
 async function ask(k,task,opts={}){
-  if(!sample){await enqueue(opts.bk||k,task);throw {code:'queued'}}
   const input=`${STAFF[k].sys||''}\n${STYLE}\n\n${companyCtx()}\n\n${opts.ctx??ctxFor(k)}\n\nGÖREV:\n${task}`;
+  if(!sample){const kind=/"svg"/.test(task)?'tasarim':/"ideas"/.test(task)?'fikir':/"recommendation"/.test(task)?'toplanti':'rapor';await enqueue(opts.bk||k,input,{origin:'tool',kind,title:opts.title||'',web:!!opts.web});throw {code:'queued'}}
   const bk=opts.bk||k;busy[bk]=true;renderBubbles();
   try{
     if(opts.json)return await sample.json(input,{modelTier:opts.tier||'default'});
@@ -944,6 +945,8 @@ function renderTab(){
     <form class="f" id="ideaOwn"><label>Kendi fikrin<input id="iOwn" data-keep placeholder="Fikrini panoya as" value="${keep('iOwn')}"></label><button class="btn alt">Panoya ekle</button></form><div id="list"></div>`;
   } else if(tab==='Toplantı'){
     h=`<form class="f" id="mtgF"><label>Gündem<textarea id="mGen" data-keep required placeholder="Örn. Enacore'u Q1'de Almanya'da pazaryerlerine açmalı mıyız?">${keep('mGen')}</textarea></label><button class="btn">Toplantıyı başlat</button></form><p class="note">Defne, Murat, Elif, Burak, Selin, Hakan, Zeynep ve Can toplantı odasına gelir, her biri kendi alanından görüş verir; kararlar ve aksiyonlar çıkar.</p><div id="out"></div>`;
+  } else if(tab==='Claude Bağlantısı'){
+    h=`<div id="list"></div>`;
   } else if(tab==='Genel Bakış'){
     h=`<div id="list"></div>`;
   } else if(tab==='Şirket Notları'){
@@ -989,6 +992,7 @@ function renderList(){
     hydrateArt(L);
     if(openRep){const el=L.querySelector(`[data-rid="${CSS.escape(openRep)}"]`);if(el){el.open=true;el.scrollIntoView({block:'start'});markRead(openRep)}openRep=null}
   }
+  if(tab==='Claude Bağlantısı'&&L){if(!L.contains(document.activeElement))L.innerHTML=claudeTab()}
   if(tab==='Genel Bakış'&&L){
     const od=overdue(),td=dueToday(),fl=D.fin.filter(f=>f.flag&&!f.flagSeen),ap=D.ideas.filter(i=>i.status==='Onaylandı'),last=D.reports.find(r=>r.source==='gece');
     const rcv=receivables(),dop=debtsOpen(),pq=D.quotes.filter(q=>!q.status||q.status==='pending'),mo2=today().slice(0,7),gg=D.fin.filter(f=>f.type==='gider'&&f.date.startsWith(mo2)).reduce((a,f)=>a+(+f.amount||0),0),ii=D.fin.filter(f=>f.type==='gelir'&&f.date.startsWith(mo2)).reduce((a,f)=>a+(+f.amount||0),0);
@@ -1044,6 +1048,7 @@ function bindTab(){
     const sm=t.closest('summary');if(sm){const d=sm.parentElement;if(d.dataset.rid)markRead(d.dataset.rid)}
     if(t.dataset.bsolve){const tk=D.bt.find(x=>x.id===t.dataset.bsolve);if(!tk)return;await withBtn(t,'Burak inceliyor…',async()=>{const r=await ask('bt',`Şu BT talebi için çözüm yolu hazırla: "${tk.title}" (sistem: ${tk.sys}, öncelik: ${tk.priority}). ${tk.note?'Detay: '+tk.note:''}\n## Olası nedenler, ## Adım adım çözüm, ## Gerekirse kimden destek alınmalı, ## Tekrar olmaması için öneri.`);await addReport('bt','Çözüm: '+tk.title.slice(0,60),r.text);if(tk.status==='Açık')await db.doc('bt/'+tk.id).update({status:'İşlemde'});addLog('bt','"'+tk.title+'" için çözüm yolu hazırladı.');toast('bt','Çözüm önerisi Raporlar sekmesinde.')}).catch(er=>toast('bt',aiErr(er)));return}
     if(t.id==='opsPlan'){await withBtn(t,'Hakan planlıyor…',async()=>{const r=await ask('operasyon','İş emirlerine göre önümüzdeki 7 günün üretim ve sevkiyat planını çıkar: ## Öncelik sırası (termin ve tür), ## Gün gün plan, ## Riskler (geciken terminler, kapasite, hammadde/ambalaj ihtiyacı), ## Satın alma ve hazırlık listesi. İş emri yoksa nasıl bir planlama düzeni kurulacağını öner.');await addReport('operasyon','Haftalık üretim planı · '+fmtD(today()),r.text);addLog('operasyon','Haftalık üretim planını çıkardı.');toast('operasyon','Plan hazır, Raporlar sekmesinde.')}).catch(er=>toast('operasyon',aiErr(er)));return}
+    if(t.id==='clFire'){fireNow(true);return}
     if(t.id==='brief')runBrief(t);
     if(t.id==='audit')runAudit(t);
     if(t.id==='toRep'){const c=D.chats[cur]?.msgs||[];const a=[...c].reverse().find(m=>m.r==='a');if(!a){toast(cur,'Kaydedilecek yanıt yok.');return}const q=[...c].reverse().find(m=>m.r==='u');await addReport(cur,(q?.t||'Sohbet notu').slice(0,70),a.t);toast(cur,'Rapor olarak kaydedildi.')}
@@ -1072,6 +1077,7 @@ function bindTab(){
     if(f.id==='ideaGen')await runIdeas(btn);
     if(f.id==='ideaOwn'){const v=$('iOwn').value.trim();if(!v)return;await db.collection('ideas').doc(uid()).set({title:v,summary:'',company:'Carena Group',status:'Yeni',by:'Erhan',at:Date.now()});addLog('arge','Erhan Bey panoya yeni bir fikir astı: '+v);$('iOwn').value='';DRAFT.iOwn=''}
     if(f.id==='mtgF')await runMeeting(btn);
+    if(f.id==='clF'){const u=$('clUrl').value.trim();if(u&&!/^https:\/\//.test(u)){toast('asistan','Adres https:// ile başlamalı.');return}await db.doc('config/claude').set({...(D.claudeCfg||{}),url:u,limit:Math.max(1,Math.min(60,+$('clLim').value||12)),id:undefined});toast('asistan','Claude bağlantısı kaydedildi.');scheduleFire(2000)}
     if(f.id==='cfgF'){await db.doc('config/company').set({notes:$('cNotes').value,at:Date.now()});toast('asistan','Şirket notları kaydedildi; bütün ekip bunları kullanacak.')}
     if(f.id==='chatF')await sendChat(btn);
     }catch(er){toast(cur||'asistan',aiErr(er));if(btn)btn.disabled=false}
@@ -1144,7 +1150,9 @@ async function sendChat(btn){
   const M=$('msgs');const live=document.createElement('div');live.className='m a md';live.textContent='…';M.appendChild(live);live.scrollIntoView({block:'end'});
   btn.disabled=true;
   try{
-    if(!sample){await enqueue(k,'Sohbet: '+q);const t='Not aldım Erhan Bey. Bu sorunun cevabı için Claude bağlantısı gerekiyor; kurulunca sıradaki mesajlarını cevaplayacağım.';live.innerHTML=md(t);const out=[...msgs,{r:'a',t}].slice(-40);D.chats[k]={msgs:out};await db?.doc('chats/'+k).set({msgs:out,at:Date.now()});return}
+    if(!sample){const sys=`${STAFF[k].sys}\n${STYLE}\n\n${companyCtx()}\n\n${ctxFor(k)}`;const hist=msgs.slice(-12).map(m=>(m.r==='u'?'Erhan Bey: ':STAFF[k].n+': ')+String(m.t).slice(0,600)).join('\n');
+      await enqueue(k,`${sys}\n\nSOHBET GEÇMİŞİ (en sondaki Erhan Bey'in yeni mesajı):\n${hist}\n\nErhan Bey'in son mesajına ${STAFF[k].n} olarak kısa ve doğal cevap ver. Açıkça bir iş verdiyse veya kayıt istediyse uygun eylemleri ekle. Uzun bir belge/rapor isterse raporu da hazırla.\nİzinli eylemler: ${(ALLOWED[k]||['task']).join(', ')}`,{origin:'chat',kind:'sohbet'});
+      const t=claudeUrl()?'Not aldım Erhan Bey, birkaç dakika içinde cevaplayacağım.':'Not aldım Erhan Bey. Claude bağlantısı kurulunca cevaplayacağım.';live.innerHTML=md(t);const out=[...msgs,{r:'a',t,pending:true}].slice(-40);D.chats[k]={msgs:out};await db?.doc('chats/'+k).set({msgs:out,at:Date.now()});return}
     const sys=`${STAFF[k].sys}\n${STYLE}\n\n${companyCtx()}\n\n${ctxFor(k)}\n\nŞimdi Erhan Bey seninle sohbet ediyor. Kısa ve doğal yanıt ver.`;
     const hist=msgs.slice(-16);const arr=hist.map((m,i)=>({role:m.r==='u'?'user':'assistant',content:i===0&&m.r==='u'?sys+'\n\n---\nErhan Bey: '+m.t:m.t}));
     if(arr[0].role!=='user')arr.unshift({role:'user',content:sys});
@@ -1266,6 +1274,7 @@ async function respondAs(k,q,extra=''){
   const hist=(D.chats[ck]?.msgs||[]).slice(-8).map(m=>(m.r==='u'?'Erhan Bey: ':name+': ')+String(m.t).slice(0,300)).join('\n');
   const allowed=ALLOWED[k]||['task'];
   const input=`${S.sys}${k==='kerem'?'\nŞu an ekipteki görsel tasarımcı KEREM olarak konuşuyorsun (Zeynep\'in ekibindesin); tasarım, görsel kimlik, etiket, sosyal medya görselleri senin alanın.':''}\n${STYLE}\n\n${companyCtx()}\n\n${ctxFor(ck)}\n\nEKİP SOHBETİNİN SON MESAJLARI:\n${teamRecent()||'yok'}\n\n${name.toUpperCase()} İLE ÖNCEKİ YAZIŞMALAR:\n${hist||'yok'}\n${extra}\n\nErhan Bey ekip sohbetinde sana (${name}) yazdı:\n"${q}"\n\nGerçek bir iş arkadaşı gibi kısa ve doğal cevap ver (en fazla ~120 kelime). Erhan Bey uzun bir belge veya rapor isterse kısaca özetle ve odanda detaylı hazırlayabileceğini söyle. Erhan Bey açıkça bir iş verdiyse, bir şeyin kaydedilmesini veya planlanmasını istediyse uygun eylemleri ekle; sadece soru/sohbet ise eylem ekleme. Tutar, tarih gibi bilgiler eksikse uydurma; eylemi ekleme ve sor.${k==='asistan'?'\nSoru açıkça başka bir departmanın işiyse "forward" alanına o departmanın anahtarını yaz (en fazla 2: muhasebe, ik, bt, hukuk, operasyon, satis, kerem, arge) ve cevabında kime ilettiğini söyle.':''}\nİzinli eylemler: ${allowed.join(', ')}\nSadece şu JSON'u döndür: {"reply":"...","actions":[]${k==='asistan'?',"forward":[]':''}}\nEylem biçimleri:\n${allowed.map(t=>SCHEMA[t]).join('\n')}`;
+  if(!sample){await enqueue(k,input,{origin:'team',kind:'sohbet'});return null}
   typing.add(k);busy[k]=true;renderTeam();renderBubbles();
   try{const v=await sample.json(input,{modelTier:'default'});return v&&typeof v==='object'?v:{reply:String(v||'')}}
   finally{typing.delete(k);busy[k]=false;renderTeam();renderBubbles()}
@@ -1282,6 +1291,7 @@ async function askEveryone(q){
   try{
     const roster=keys.map(k=>`- ${k}: ${STAFF[k].n}, ${STAFF[k].r}`).join('\n');
     const input=`Carena Group'un ekibisiniz ve Erhan Bey ekip sohbetinde herkese seslendi.\n${STYLE}\n\n${companyCtx()}\n\nEKİP:\n${roster}\n\nVERİ ÖZETİ:\nAçık görevler:\n${taskSummary()}\nFinans:\n${finSummary()}\nİş emirleri: ${D.prod.filter(p=>p.status!=='Tamamlandı').length} açık\nBT talepleri: ${D.bt.filter(x=>x.status!=='Çözüldü').length} açık\n\nEKİP SOHBETİNİN SON MESAJLARI:\n${teamRecent()||'yok'}\n\nErhan Bey'in mesajı:\n"${q}"\n\nSadece söyleyecek işe yarar bir şeyi olan 2-5 kişi, kendi uzmanlığından kısa (en fazla 60 kelime) ve doğal cevap versin; birbirlerine atıf yapabilirler. Erhan Bey açıkça iş verdiyse görev ekleyin.\nSadece şu JSON'u döndür: {"answers":[{"dept":"muhasebe","reply":"..."}],"actions":[${SCHEMA.task}]}`;
+    if(!sample){keys.forEach(k=>typing.delete(k));renderTeam();await enqueue('asistan',input,{origin:'team',kind:'herkes'});await postTeam({from:'asistan',text:'Ekibe ilettim; söyleyecek bir şeyi olanlar birkaç dakika içinde yazacak.',actions:[{label:'Sırada · Claude çalışıyor',warn:true}]});return}
     const v=await sample.json(input,{modelTier:'complex'});
     keys.forEach(k=>typing.delete(k));renderTeam();
     for(const a of (v.answers||[]).slice(0,6)){if(!keys.includes(a.dept))continue;await postTeam({from:a.dept,text:String(a.reply||''),actions:[]});await appendDeptChat(a.dept,q,String(a.reply||''))}
@@ -1297,13 +1307,45 @@ $('tForm').addEventListener('submit',async e=>{
   const keys=[];for(const t of tags){const m=MENT.find(x=>x.al.includes(t));if(m&&!keys.includes(m.k))keys.push(m.k)}
   try{
     await postTeam({from:'erhan',text:q,to:keys});
-    if(!sample){const tg=keys.includes('herkes')?['asistan']:(keys.length?keys.slice(0,4):['asistan']);for(const k of tg){await enqueue(k,'Ekip sohbeti: '+q);await postTeam({from:k,text:k==='asistan'&&!keys.length?'Mesajını aldım, sıraya koydum. Claude bağlantısı kurulunca ilgili kişiye iletip cevaplatacağım. Görev vermek için sağ üstteki **Görevler** sekmesini hemen kullanabilirsin.':'Not aldım, sıraya ekledim. Claude bağlantısı kurulunca cevaplayacağım.',actions:[{label:'Sırada · Claude bağlantısı bekleniyor',warn:true}]})}return}
     if(keys.includes('herkes')){await askEveryone(q);return}
     const targets=keys.length?keys.slice(0,4):['asistan'];
-    for(const k of targets){const v=await respondAs(k,q);await deliver(k,q,v);
+    for(const k of targets){const v=await respondAs(k,q);if(!v){await postTeam({from:k,text:claudeUrl()?'Aldım Erhan Bey, birkaç dakika içinde cevaplayacağım.':'Aldım, sıraya ekledim. Claude bağlantısı kurulunca cevaplayacağım.',actions:[{label:'Sırada · Claude çalışıyor',warn:true}]});continue}await deliver(k,q,v);
       if(k==='asistan'&&!keys.length&&Array.isArray(v.forward))for(const f of v.forward.slice(0,2)){if(!ALLOWED[f]||f==='asistan')continue;const v2=await respondAs(f,q,'\n(Defne bu soruyu sana yönlendirdi.)');await deliver(f,q,v2)}}
   }catch(er){toast('asistan',aiErr(er));typing.clear();renderTeam()}
 });
+
+/* ---------- CLAUDE KÖPRÜSÜ (Cloudflare → Claude görevi → GitHub → Firebase) ---------- */
+let fireT=null,firing=false;
+const claudeUrl=()=>String(D.claudeCfg?.url||'').trim().replace(/\/+$/,'');
+const firesToday=()=>+(D.claudeCfg?.fires?.[today()]||0);
+const fireLimit=()=>+(D.claudeCfg?.limit||12);
+function scheduleFire(ms=40000){clearTimeout(fireT);fireT=setTimeout(fireNow,ms)}
+async function fireNow(manual){
+  clearTimeout(fireT);if(firing||!db)return;const url=claudeUrl();
+  const pend=D.queue.filter(q=>q.status==='bekliyor').sort((a,b)=>a.at-b.at);
+  if(!pend.length){if(manual)toast('asistan','Sırada bekleyen iş yok.');return}
+  if(!url){if(manual)toast('asistan','Claude bağlantı adresi girilmemiş. CEO katı → Claude Bağlantısı.');return}
+  if(firesToday()>=fireLimit()&&!manual){toast('asistan',`Bugünkü Claude sınırına (${fireLimit()}) ulaşıldı; işler sırada, sabah turunda yapılacak.`);return}
+  firing=true;
+  try{
+    const items=[];let size=0;
+    for(const q of pend){const it={id:q.id,dept:q.dept,origin:q.origin||'tool',kind:q.kind||'rapor',title:q.title||'',web:!!q.web,prompt:q.prompt||q.task||''};const l=JSON.stringify(it).length;if(size+l>60000&&items.length)break;items.push(it);size+=l}
+    const idToken=await firebase.auth().currentUser.getIdToken();
+    const r=await fetch(url+'/fire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,text:JSON.stringify({v:1,sent:Date.now(),items})})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw {message:j.error||('HTTP '+r.status)};
+    for(const it of items)await db.doc('queue/'+it.id).update({status:'gönderildi',firedAt:Date.now(),session:String(j.session||'')});
+    await db.doc('config/claude').update({['fires/'+today()]:firesToday()+1,last:Date.now(),lastSession:String(j.session||'')});
+    addLog('asistan',items.length+' işi Claude\'a iletti.');
+    if(manual)toast('asistan',items.length+' iş Claude\'a gönderildi; birkaç dakika içinde cevaplar gelecek.');
+  }catch(e){toast('asistan','Claude\'a gönderilemedi: '+(e.message||e)+'. İşler sırada bekliyor.')}
+  finally{firing=false}
+}
+function claudeTab(){const c=D.claudeCfg||{},q=D.queue,cnt=s=>q.filter(x=>x.status===s).length;
+  return `<form class="f" id="clF"><label>Bağlantı adresi (Cloudflare aracısı)<input id="clUrl" placeholder="https://carena-claude.….workers.dev" value="${esc(c.url||'')}"></label><label>Günlük Claude gönderim sınırı<input id="clLim" type="number" min="1" max="60" value="${esc(c.limit||12)}"></label><button class="btn">Kaydet</button></form>
+  ${cards([['Durum',c.url?'Bağlı':'Kurulmadı',c.url?'pos':'neg'],['Bugün gönderilen',firesToday()+' / '+fireLimit()],['Sırada bekleyen',String(cnt('bekliyor'))],['Claude çalışıyor',String(cnt('gönderildi'))],['Tamamlanan',String(cnt('tamamlandı'))]])}
+  <div class="btns" style="margin-bottom:12px"><button class="btn alt" id="clFire" type="button">Sıradakileri şimdi gönder</button>${c.lastSession&&/^https:\/\//.test(c.lastSession)?`<a class="btn alt" href="${esc(c.lastSession)}" target="_blank" rel="noopener">Son Claude oturumunu aç</a>`:''}</div>
+  <h3 class="sec">Son işler</h3>${q.slice(0,15).map(x=>`<div class="item"><div class="grow"><b>${esc(who(x.dept).n)} · ${esc(x.title||x.kind||'')}</b><small><span class="tag ${x.status==='tamamlandı'?'':x.status==='bekliyor'?'flag':''}">${esc(x.status)}</span>${fmtT(x.at)}</small></div></div>`).join('')||'<p class="empty">Henüz iş yok.</p>'}`}
 
 /* ---------- REMINDERS ---------- */
 const reminded=new Set();
@@ -1338,8 +1380,8 @@ function subscribe(){
   on('reports',db.collection('reports').orderBy('at','desc').limit(200),a=>D.reports=a);
   on('log',db.collection('log').orderBy('at','desc').limit(50),a=>D.log=a);
   on('chats',db.collection('chats'),a=>{const o={};a.forEach(c=>o[c.id]=c);D.chats=o});
-  on('config',db.collection('config'),a=>{D.config=a.find(c=>c.id==='company')||{}});
-  on('queue',db.collection('queue').orderBy('at','desc').limit(100),a=>D.queue=a);
+  on('config',db.collection('config'),a=>{D.config=a.find(c=>c.id==='company')||{};D.claudeCfg=a.find(c=>c.id==='claude')||{}});
+  on('queue',db.collection('queue').orderBy('at','desc').limit(100),a=>{D.queue=a;if(a.some(q=>q.status==='bekliyor')&&!fireT)scheduleFire(15000)});
 }
 let rq=0;function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{ready=true;renderHome();if(cur&&tab!=='Şirket Notları'&&!(tab==='Sohbet'&&busy[cur]))renderList();checkReminders()})}
 
