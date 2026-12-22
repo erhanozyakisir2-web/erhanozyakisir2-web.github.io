@@ -37,7 +37,7 @@ pre,.scroll{overflow-x:auto}
 .kpi b{color:#fff;font:600 15px Sora;margin-inline-end:4px}
 </style>
 <header class="top">
-  <div class="brand"><div class="logo">C</div><div><h1>Carena Ofis</h1><p>Carena Group Otomotiv Tekstil Tasarım San. ve Tic. Ltd. Şti.</p></div></div>
+  <div class="brand"><img src="" id="hdrLogo" alt="Carena Group" style="height:30px;width:auto;display:block"><div><h1>Carena Ofis</h1><p>Carena Group Otomotiv Tekstil Tasarım San. ve Tic. Ltd. Şti.</p></div></div>
   <div class="live"><span><span class="dot"></span><span id="shift">Ofis açık · 7/24</span></span><span id="clock">--:--</span></div>
   <div class="kpis" id="kpis"></div>
 </header>
@@ -113,7 +113,7 @@ pre,.scroll{overflow-x:auto}
 .act.warn{background:light-dark(#fff3bf,#3a3110);color:light-dark(#7a5b00,#ffe066)}
 .typ{font-size:13px;color:var(--mut);padding:0 14px 6px;min-height:20px}
 .tbar{position:relative;display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
-.tbar textarea{min-height:48px;height:48px;max-height:140px}
+.tbar textarea{min-height:48px;height:48px;max-height:140px;flex:1;min-width:0}.tbar .btn,.chatbar .btn{flex:0 0 auto}.tbar .mic,.chatbar .mic{flex:0 0 auto;min-width:40px;padding:0}
 .ac{position:absolute;left:14px;right:14px;bottom:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 -8px 24px #0002;padding:6px;display:none;max-height:280px;overflow-y:auto}
 .ac.on{display:block}
 .ac button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:7px 8px;border-radius:8px;text-align:start;min-height:44px}
@@ -121,6 +121,10 @@ pre,.scroll{overflow-x:auto}
 .ac .av{width:28px;height:28px;font-size:12px}
 .ac b{font-size:14px}.ac small{color:var(--mut);font-size:12px;display:block}
 .tt{flex:1;overflow-y:auto;padding:14px}
+.mic{border:1px solid #d0d7de;background:#fff;border-radius:10px;min-width:42px;font-size:18px;cursor:pointer}.mic.rec{background:#ff5a36;border-color:#ff5a36;animation:blink 1.2s steps(2) infinite}
+.vchk{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;margin-top:8px;font-size:14px}.vchk input{width:20px!important;height:20px;min-height:0!important;flex:0 0 auto}
+.say{border:0;background:none;cursor:pointer;font-size:13px;padding:0 4px;opacity:.6}.say:hover{opacity:1}
+.meet iframe{width:100%;height:min(70vh,620px);border:0;border-radius:12px;background:#0d151c}
 .own{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)}
 .own i{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 9px Inter;font-style:normal}
 </style>
@@ -136,7 +140,7 @@ pre,.scroll{overflow-x:auto}
   <div class="tmsgs" id="tmsgs"><p class="empty">Yükleniyor…</p></div>
   <div class="tt" id="tTasks" hidden></div>
   <div class="typ" id="typ" aria-live="polite"></div>
-  <form class="tbar" id="tForm"><div class="ac" id="ac" role="listbox"></div><textarea id="tIn" placeholder="Ekibe yaz… @muhasebe, @hakan, @herkes" aria-label="Ekibe mesaj"></textarea><button class="btn">Gönder</button></form>
+  <form class="tbar" id="tForm"><div class="ac" id="ac" role="listbox"></div><textarea id="tIn" placeholder="Ekibe yaz… @muhasebe, @hakan, @herkes" aria-label="Ekibe mesaj"></textarea><button type="button" class="mic" data-mic="tIn" title="Sesle yaz" aria-label="Sesle yaz">🎤</button><button class="btn">Gönder</button></form>
 </aside>
 </div>
 
@@ -229,7 +233,7 @@ h3.sec{font-size:15px;margin:18px 0 10px;color:var(--mut);font-family:Inter;font
 .md h3,.md h4{font-size:16px;margin:12px 0 6px}
 .md p{margin:6px 0}.md ul{margin:6px 0;padding-inline-start:20px}.md li{margin:3px 0}
 .chatbar{display:flex;gap:8px;position:sticky;bottom:-16px;background:var(--card);padding:10px 0}
-.chatbar textarea{min-height:48px;height:48px}
+.chatbar textarea{min-height:48px;height:48px;flex:1;min-width:0}
 .repfull{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .repfull summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .repfull summary small{color:var(--mut);font-weight:400;font-size:13px}
@@ -252,6 +256,7 @@ h3.sec{font-size:15px;margin:18px 0 10px;color:var(--mut);font-family:Inter;font
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>const LOGO={cw:"data:image/png;base64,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",ew:"data:image/png;base64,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"};document.addEventListener("DOMContentLoaded",()=>{const h=document.getElementById("hdrLogo");if(h)h.src=LOGO.cw})</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -321,8 +326,8 @@ const STAFF={
   idle:['Dolum hattını izliyor','Hammadde kontrolü','Üretim planı'],
   docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Hammadde ve ambalaj ihtiyaç listesi','Tedarikçi değerlendirme formu','Fason üretim teklif hesabı','Üretim maliyet analizi'],
   sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol) ve fason üretim siparişlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin. Sevkiyat ve depo Lojistik\'in (Serkan) işidir.'},
- toplanti:{n:'Toplantı Odası',r:'Tüm departmanlar bir arada',room:'Toplantı Salonu',c:'#475569',h:'#333',tabs:['Toplantı','Raporlar'],idle:[]},
- ceo:{n:'Erhan',r:'CEO · Yönetim',room:'Yönetim · CEO',c:'#14202b',h:'#222',tabs:['Genel Bakış','Claude Bağlantısı','Şirket Notları'],idle:[]}
+ toplanti:{n:'Toplantı Odası',r:'Tüm departmanlar bir arada',room:'Toplantı Salonu',c:'#475569',h:'#333',tabs:['Toplantı','Görüntülü Oda','Raporlar'],idle:[]},
+ ceo:{n:'Erhan',r:'CEO · Yönetim',room:'Yönetim · CEO',c:'#14202b',h:'#222',tabs:['Genel Bakış','Mail Onayı','Ekip Ayarları','Claude Bağlantısı','Şirket Notları'],idle:[]}
 };
 const DEPTS=['asistan','satis','b2b','eticaret','sosyal','katalog','arge','ihracat','lojistik','muhasebe','ik','bt','hukuk','operasyon'];
 const ORDER=[...DEPTS,'toplanti','ceo'];
@@ -331,7 +336,7 @@ const KEREM=STAFF.sosyal;
 
 const STYLE='Erhan Bey\'e hitap et. Türkçe, net, kısa ve uygulanabilir yaz; gereksiz giriş yapma. Başlık ve madde kullanabilirsin (## başlık, - madde, **kalın**). Rakam uydurma; veri yoksa açıkça söyle.';
 
-const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],prod:[],team:[],quotes:[],debts:[],queue:[]};
+const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],prod:[],team:[],quotes:[],debts:[],queue:[],mails:[]};
 let db=null,sample=null,webOK=false,cur=null,tab=null,ready=false;
 const busy={};const DRAFT={};
 
@@ -437,8 +442,7 @@ function buildBuilding(){
   s+=`<rect x="${TX-4}" y="${top-14}" width="${TW+8}" height="14" fill="#cfd6dd"/>`;
   s+=`<g><line x1="${TX+TW-20}" y1="${top-90}" x2="${TX+TW-20}" y2="${top-30}" stroke="#868e96" stroke-width="3"/><circle class="blink" cx="${TX+TW-20}" cy="${top-92}" r="4" fill="#fa5252"/>
    <rect x="${TX+50}" y="${top-72}" width="${TW-100}" height="46" rx="4" fill="#14202b"/><line x1="${TX+80}" y1="${top-26}" x2="${TX+80}" y2="${top-14}" stroke="#14202b" stroke-width="4"/><line x1="${TX+TW-80}" y1="${top-26}" x2="${TX+TW-80}" y2="${top-14}" stroke="#14202b" stroke-width="4"/>
-   <rect x="${TX+66}" y="${top-62}" width="26" height="26" rx="6" fill="#ff5a36"/><text x="${TX+79}" y="${top-43}" text-anchor="middle" font-family="Sora" font-weight="700" font-size="18" fill="#fff">C</text>
-   <text x="${TX+TW/2+24}" y="${top-41}" text-anchor="middle" font-family="Sora" font-weight="700" font-size="19" fill="#fff" letter-spacing="3">CARENA GROUP</text></g>`;
+   <image href="${LOGO.cw}" x="${TX+62}" y="${top-66}" width="${TW-124}" height="34" preserveAspectRatio="xMidYMid meet"/></g>`;
   const deco=(y0,h,seed,lit)=>{const rr=rng(seed);let d='';const iy=y0+6,ih=h-6;
     for(let k=0;k<7;k++){const x=TX+22+k*48+rr()*10;d+=`<rect x="${x}" y="${iy+ih-14}" width="30" height="5" fill="${lit?'#7a5a32':'#1f3c52'}" opacity="${lit?.55:.35}"/>`;if(rr()>.4)d+=`<circle cx="${x+15}" cy="${iy+ih-22}" r="5" fill="${lit?'#5a3e22':'#1f3c52'}" opacity="${lit?.6:.35}"/><rect x="${x+9}" y="${iy+ih-18}" width="12" height="6" rx="3" fill="${lit?'#5a3e22':'#1f3c52'}" opacity="${lit?.6:.35}"/>`}
     for(let m=TX+6;m<=TX+TW-6;m+=40)d+=`<line x1="${m}" y1="${iy}" x2="${m}" y2="${iy+ih}" stroke="#4b5d6c" stroke-width="2"/>`;
@@ -461,7 +465,7 @@ function buildBuilding(){
   let saw='';for(let i=0;i<6;i++){const x=860+i*48;saw+=`<polygon points="${x},660 ${x+40},628 ${x+40},660" fill="#8d98a5"/><line x1="${x+40}" y1="630" x2="${x+40}" y2="660" stroke="#bfe1ee" stroke-width="4"/>`}
   let corr='';for(let x=864;x<1150;x+=8)corr+=`<line x1="${x}" y1="662" x2="${x}" y2="790" stroke="#aeb8c2" stroke-width="1"/>`;
   s+=`<g class="floor" id="fl-f" data-f="f" tabindex="0" role="button" aria-label="Fabrika: Üretim tesisi ve operasyon">${saw}<rect x="856" y="658" width="296" height="132" fill="#cfd6dd"/>${corr}
-   <rect x="880" y="668" width="188" height="20" rx="3" fill="#14202b"/><text x="974" y="682" text-anchor="middle" font-family="Inter" font-weight="700" font-size="11" fill="#fff" letter-spacing="1.5">ENACORE ÜRETİM TESİSİ</text>
+   <rect x="876" y="664" width="226" height="30" rx="4" fill="#14202b"/><image href="${LOGO.ew}" x="882" y="667" width="124" height="24" preserveAspectRatio="xMidYMid meet"/><text x="1054" y="683" text-anchor="middle" font-family="Inter" font-weight="700" font-size="9.5" fill="#fff" letter-spacing="1">ÜRETİM TESİSİ</text>
    ${[0,1].map(i=>`<rect x="${880+i*80}" y="716" width="62" height="74" fill="#7d8893"/>${[0,1,2,3,4,5].map(j=>`<line x1="${880+i*80}" y1="${724+j*11}" x2="${942+i*80}" y2="${724+j*11}" stroke="#6b7580"/>`).join('')}`).join('')}
    <rect x="1046" y="700" width="96" height="22" fill="url(#glass)"/><rect x="1060" y="740" width="30" height="50" fill="#5b6b79"/>
    <rect x="1156" y="596" width="20" height="194" rx="10" fill="#dee2e6" stroke="#adb5bd"/><rect x="1180" y="616" width="18" height="174" rx="9" fill="#ced4da" stroke="#adb5bd"/>
@@ -775,10 +779,10 @@ function renderHome(){
   const reps=D.reports.slice(0,8);
   $('homeReps').innerHTML=reps.length?reps.map(r=>`<button class="rep" data-r="${esc(r.id)}"><span class="mini" style="background:${STAFF[r.dept]?.c||'#999'}"></span><span><b>${esc(r.title)}${r.read?'':'<span class="new">Yeni</span>'}${r.source==='gece'?'<span class="night">Gece vardiyası</span>':''}</b><small>${esc(STAFF[r.dept]?.n||'')} · ${fmtT(r.at)}</small></span></button>`).join(''):'<p class="empty">Henüz rapor yok. Bir odaya girip bir birimden iş iste; raporlar burada birikir.</p>';
   $('feed').innerHTML=D.log.length?D.log.slice(0,25).map(l=>`<li><time>${fmtT(l.at)}</time><span class="mini" style="background:${(l.dept==='kerem'?KEREM:STAFF[l.dept])?.c||'#999'}"></span><span><b>${esc((l.dept==='kerem'?KEREM:STAFF[l.dept])?.n||'')}</b> ${esc(l.text)}</span></li>`).join(''):'<li class="empty">Günlük boş. Ofiste olan her şey burada görünecek.</li>';
-  const cnt=k=>unread(k)+(k==='asistan'?overdue().length:0);
+  const cnt=k=>unread(k)+(k==='asistan'?overdue().length:0)+(k==='ceo'?(D.mails||[]).filter(m=>m.status==='taslak').length:0);
   for(const k of ORDER){const b=$('bd-'+k);if(!b)continue;const n=cnt(k);b.style.display=n?'':'none';b.querySelector('text').textContent=n}
   FLOORS.forEach(f=>{const b=$('bdf-'+f.id);if(!b)return;const n=f.keys.reduce((a,k)=>a+cnt(k),0);b.style.display=n?'':'none';b.querySelector('text').textContent=n});
-  renderTeam();renderTeamTasks();
+  renderTeam();renderTeamTasks();autoSayCheck();
   renderStickies();renderBubbles();
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const f=floorOf(b.dataset.d);if(f&&VIEW!==f)showView(f);openDept(b.dataset.d);$('map').scrollIntoView({block:'start',behavior:'smooth'})});
@@ -897,7 +901,7 @@ function renderTab(){
   } else if(tab==='Pano'){
     h=`<div id="list"></div>`;
   } else if(tab==='Sohbet'){
-    h=`<div class="msgs" id="msgs"></div><form class="chatbar" id="chatF"><textarea id="chatIn" data-keep placeholder="${esc(STAFF[k].n)}'e yaz…" aria-label="Mesaj">${keep('chatIn')}</textarea><button class="btn">Gönder</button></form><div class="btns"><button class="btn alt" id="toRep" type="button">Son yanıtı rapora kaydet</button><button class="btn alt" id="clrChat" type="button">Sohbeti temizle</button></div>`;
+    h=`<div class="msgs" id="msgs"></div><form class="chatbar" id="chatF"><textarea id="chatIn" data-keep placeholder="${esc(STAFF[k].n)}'e yaz…" aria-label="Mesaj">${keep('chatIn')}</textarea><button type="button" class="mic" data-mic="chatIn" title="Sesle yaz" aria-label="Sesle yaz">🎤</button><button class="btn">Gönder</button></form><div class="btns"><button class="btn alt" id="toRep" type="button">Son yanıtı rapora kaydet</button><button class="btn alt" id="clrChat" type="button">Sohbeti temizle</button></div>`;
   } else if(tab==='Raporlar'){
     h=`<div id="list"></div>`;
   } else if(tab==='Görevler'){
@@ -945,7 +949,11 @@ function renderTab(){
     h=`<form class="f" id="ideaGen"><div class="row"><label>Şirket<select id="iCo">${opt(['Tümü','Enacore','Carenaparts','OtoBakımEvi'],'Tümü')}</select></label><label>Odak (isteğe bağlı)<input id="iFoc" data-keep placeholder="Örn. ihracat, abonelik, yeni ürün" value="${keep('iFoc')}"></label></div><button class="btn">Can 3 yeni fikir üretsin</button></form>
     <form class="f" id="ideaOwn"><label>Kendi fikrin<input id="iOwn" data-keep placeholder="Fikrini panoya as" value="${keep('iOwn')}"></label><button class="btn alt">Panoya ekle</button></form><div id="list"></div>`;
   } else if(tab==='Toplantı'){
-    h=`<form class="f" id="mtgF"><label>Gündem<textarea id="mGen" data-keep required placeholder="Örn. Enacore'u Q1'de Almanya'da pazaryerlerine açmalı mıyız?">${keep('mGen')}</textarea></label><button class="btn">Toplantıyı başlat</button></form><p class="note">Defne, Murat, Elif, Burak, Selin, Hakan, Zeynep ve Can toplantı odasına gelir, her biri kendi alanından görüş verir; kararlar ve aksiyonlar çıkar.</p><div id="out"></div>`;
+    h=`<form class="f" id="mtgF"><label>Gündem<textarea id="mGen" data-keep required placeholder="Örn. Enacore'u Q1'de Almanya'da pazaryerlerine açmalı mıyız? (🎤 ile sesle de söyleyebilirsin)">${keep('mGen')}</textarea></label><div class="btns"><button type="button" class="btn alt" data-mic="mGen">🎤 Sesle söyle</button><button type="button" class="btn alt" data-weekly>Haftalık toplantı gündemi</button><button class="btn">Toplantıyı başlat</button></div></form><p class="note">Tüm departman müdürleri toplantıya katılır, her biri kendi alanından görüş verir; karar önerisi ve aksiyonlar çıkar. Tutanak birkaç dakika içinde Raporlar'a düşer; <b>🔊 Dinle</b> ile sesli dinleyebilirsin.</p><div id="out"></div>`;
+  } else if(tab==='Mail Onayı'||tab==='Ekip Ayarları'){
+    h=`<div id="list"></div>`;
+  } else if(tab==='Görüntülü Oda'){
+    h=meetTab();
   } else if(tab==='Claude Bağlantısı'){
     h=`<div id="list"></div>`;
   } else if(tab==='Genel Bakış'){
@@ -993,6 +1001,8 @@ function renderList(){
     hydrateArt(L);
     if(openRep){const el=L.querySelector(`[data-rid="${CSS.escape(openRep)}"]`);if(el){el.open=true;el.scrollIntoView({block:'start'});markRead(openRep)}openRep=null}
   }
+  if(tab==='Mail Onayı'&&L){if(!L.contains(document.activeElement))L.innerHTML=mailTab()}
+  if(tab==='Ekip Ayarları'&&L){if(!L.contains(document.activeElement))L.innerHTML=namesTab()}
   if(tab==='Claude Bağlantısı'&&L){if(!L.contains(document.activeElement))L.innerHTML=claudeTab()}
   if(tab==='Genel Bakış'&&L){
     const od=overdue(),td=dueToday(),fl=D.fin.filter(f=>f.flag&&!f.flagSeen),ap=D.ideas.filter(i=>i.status==='Onaylandı'),last=D.reports.find(r=>r.source==='gece');
@@ -1012,7 +1022,7 @@ function repHTML(r){
   <div class="md">${md(r.body||'')}</div>
   ${src.length?`<div class="src"><h4>Kaynaklar</h4>${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`:''}
   ${r.actions?.length?`<button class="btn alt" data-acts="${esc(r.id)}" style="margin-top:8px">Aksiyonları görevlere ekle</button>`:''}
-  <div class="btns" style="margin-top:10px"><button class="btn alt" data-copy="${esc(r.id)}">Kopyala</button><button class="btn alt" data-del="reports/${esc(r.id)}">Sil</button></div></details>`;
+  <div class="btns" style="margin-top:10px"><button class="btn alt" data-say-rep="${esc(r.id)}">🔊 Dinle</button><button class="btn alt" data-copy="${esc(r.id)}">Kopyala</button><button class="btn alt" data-del="reports/${esc(r.id)}">Sil</button></div></details>`;
 }
 function hydrateArt(root){
   root.querySelectorAll('[data-svg]').forEach(el=>{const r=D.reports.find(x=>x.id===el.dataset.svg);if(!r?.svg)return;
@@ -1028,7 +1038,7 @@ function renderMsgs(){
 }
 
 function renderSide(){const el=$('dSide');if(!sideOn){el.innerHTML='';return}const S=STAFF[cur];
-  el.innerHTML=`<div class="sh"><span class="av" style="background:${S.c};width:28px;height:28px;font-size:12px">${esc(S.n[0])}</span>${esc(S.n)} ile sohbet <small>${esc(S.r)}</small></div><div class="msgs" id="msgs"></div><form class="chatbar" id="chatF"><textarea id="chatIn" placeholder="${esc(S.n)}'e yaz…" aria-label="Mesaj">${keep('chatIn')}</textarea><button class="btn">Gönder</button></form>`;
+  el.innerHTML=`<div class="sh"><span class="av" style="background:${S.c};width:28px;height:28px;font-size:12px">${esc(S.n[0])}</span>${esc(S.n)} ile sohbet <small>${esc(S.r)}</small></div><div class="msgs" id="msgs"></div><form class="chatbar" id="chatF"><textarea id="chatIn" placeholder="${esc(S.n)}'e yaz…" aria-label="Mesaj">${keep('chatIn')}</textarea><button type="button" class="mic" data-mic="chatIn" title="Sesle yaz" aria-label="Sesle yaz">🎤</button><button type="button" class="mic" data-mic="chatIn" title="Sesle yaz" aria-label="Sesle yaz">🎤</button><button class="btn">Gönder</button></form>`;
   renderMsgs();const M=$('msgs');M.scrollTop=M.scrollHeight;
   el.onsubmit=async e=>{e.preventDefault();const btn=el.querySelector('.btn');try{await sendChat(btn)}catch(er){toast(cur,aiErr(er));btn.disabled=false}};
   $('chatIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatF').requestSubmit()}};
@@ -1079,7 +1089,7 @@ function bindTab(){
     if(f.id==='ideaOwn'){const v=$('iOwn').value.trim();if(!v)return;await db.collection('ideas').doc(uid()).set({title:v,summary:'',company:'Carena Group',status:'Yeni',by:'Erhan',at:Date.now()});addLog('arge','Erhan Bey panoya yeni bir fikir astı: '+v);$('iOwn').value='';DRAFT.iOwn=''}
     if(f.id==='mtgF')await runMeeting(btn);
     if(f.id==='clF'){const u=$('clUrl').value.trim();if(u&&!/^https:\/\//.test(u)){toast('asistan','Adres https:// ile başlamalı.');return}await db.doc('config/claude').set({...(D.claudeCfg||{}),url:u,limit:Math.max(1,Math.min(60,+$('clLim').value||12)),id:undefined});toast('asistan','Claude bağlantısı kaydedildi.');scheduleFire(2000)}
-    if(f.id==='cfgF'){await db.doc('config/company').set({notes:$('cNotes').value,at:Date.now()});toast('asistan','Şirket notları kaydedildi; bütün ekip bunları kullanacak.')}
+    if(f.id==='cfgF'){await db.doc('config/company').update({notes:$('cNotes').value,at:Date.now()});toast('asistan','Şirket notları kaydedildi; bütün ekip bunları kullanacak.')}
     if(f.id==='chatF')await sendChat(btn);
     }catch(er){toast(cur||'asistan',aiErr(er));if(btn)btn.disabled=false}
   };
@@ -1135,7 +1145,7 @@ Sadece şu JSON'u döndür: {"ideas":[{"title":"kısa başlık","summary":"2-3 c
 async function runMeeting(btn){const g=$('mGen').value.trim();if(!g)return;
   await withBtn(btn,'Toplantı sürüyor…',async()=>{
     const v=await ask('toplanti',`Gündem: ${g}
-Bu bir yönetim toplantısı. Katılımcılar: Defne (yönetici asistanı), Murat (Muhasebe), Elif (İnsan Kaynakları), Burak (Bilgi Teknolojileri), Selin (Hukuk), Hakan (Operasyon & Üretim), Zeynep (Satış & Pazarlama), Can (Ar-Ge & Ürün). Her biri kendi uzmanlığından 2-4 cümlelik somut görüş versin; birbirlerine itiraz edebilirler. Sonunda Erhan Bey'e karar önerisi ve aksiyon listesi çıkar.
+Bu bir yönetim toplantısı. Katılımcılar: ${DEPTS.map(k=>STAFF[k].n+' ('+STAFF[k].r+')').join(', ')}. Her biri kendi uzmanlığından 2-4 cümlelik somut görüş versin; birbirlerine itiraz edebilirler. Sonunda Erhan Bey'e karar önerisi ve aksiyon listesi çıkar.
 Sadece şu JSON'u döndür: {"notes":[{"who":"Murat","text":"..."}],"recommendation":"karar önerisi, 2-4 cümle","risks":["..."],"actions":[{"title":"aksiyon","owner":"kim","due":"YYYY-MM-DD veya boş"}]}`,{json:true,tier:'complex',ctx:`AÇIK GÖREVLER:\n${taskSummary()}\n\nFİNANS ÖZETİ:\n${finSummary()}\n\nFİKİRLER:\n${D.ideas.slice(0,15).map(i=>'- '+i.title+' ('+i.status+')').join('\n')}`});
     const notes=(v.notes||[]).map(n=>`**${n.who}:** ${n.text}`).join('\n\n');
     const body=`## Gündem\n${g}\n\n## Görüşler\n${notes}\n\n## Karar önerisi\n${v.recommendation||''}\n\n## Riskler\n${(v.risks||[]).map(x=>'- '+x).join('\n')}\n\n## Aksiyonlar\n${(v.actions||[]).map(a=>`- ${a.title} — ${a.owner||''}${a.due?' · '+fmtD(a.due):''}`).join('\n')}`;
@@ -1197,7 +1207,7 @@ function renderTeam(){
   const box=$('tmsgs');if(!box)return;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   const ms=[...D.team].sort((a,b)=>a.at-b.at);
   box.innerHTML=ms.length?ms.map(m=>{const w=who(m.from);const me=m.from==='erhan';
-    return `<div class="tm ${me?'me':''}"><div class="av" style="background:${w.c}">${esc(w.n[0])}</div><div class="bd"><div class="who">${esc(w.n)} <small>${me?'':esc(w.r)+' · '}${fmtT(m.at)}</small></div><div class="${me?'':'md'}">${me?hlMentions(esc(m.text)):hlMentions(md(m.text||''))}</div>${(m.actions||[]).map(a=>`<span class="act ${a.warn?'warn':''}">${esc(a.label)}</span>`).join('')}</div></div>`}).join('')
+    return `<div class="tm ${me?'me':''}"><div class="av" style="background:${w.c}">${esc(w.n[0])}</div><div class="bd"><div class="who">${esc(w.n)} <small>${me?'':esc(w.r)+' · '}${fmtT(m.at)}</small>${me?'':`<button class="say" data-say-team="${esc(m.id||'')}" title="Sesli dinle" aria-label="Sesli dinle">🔊</button>`}</div><div class="${me?'':'md'}">${me?hlMentions(esc(m.text)):hlMentions(md(m.text||''))}</div>${(m.actions||[]).map(a=>`<span class="act ${a.warn?'warn':''}">${esc(a.label)}</span>`).join('')}</div></div>`}).join('')
     :`<div class="empty">Ekip burada. Bir departmana <b>@muhasebe</b>, <b>@hakan</b>, <b>@ece</b> gibi etiketle yaz; o kişi cevap verir, istersen işi de kaydeder. Herkese sormak için <b>@herkes</b>. Etiket koymazsan Defne karşılar ve doğru kişiye yönlendirir.</div>`;
   if(atBottom||ms.length&&ms[ms.length-1].from==='erhan')box.scrollTop=box.scrollHeight;
   $('typ').textContent=typing.size?[...typing].map(k=>who(k).n).join(', ')+' yazıyor…':'';
@@ -1242,7 +1252,7 @@ $('tIn').addEventListener('keydown',e=>{
 $('tIn').addEventListener('blur',()=>setTimeout(()=>$('ac').classList.remove('on'),150));
 
 async function postTeam(m){if(!db)throw {message:'Veritabanı hazır değil.'};await db.collection('team').doc(uid()).set({...m,at:Date.now()})}
-const ALLOWED={asistan:['task'],muhasebe:['task','fin'],ik:['task'],bt:['task','bt'],hukuk:['task'],operasyon:['task','prod'],satis:['task'],sosyal:['task'],kerem:['task'],arge:['task','idea'],b2b:['task'],eticaret:['task'],katalog:['task'],ihracat:['task'],lojistik:['task']};
+const ALLOWED={asistan:['task','mail'],muhasebe:['task','fin','mail'],ik:['task','mail'],bt:['task','bt','mail'],hukuk:['task','mail'],operasyon:['task','prod','mail'],satis:['task','mail'],sosyal:['task','mail'],kerem:['task','mail'],arge:['task','idea','mail'],b2b:['task','mail'],eticaret:['task','mail'],katalog:['task','mail'],ihracat:['task','mail'],lojistik:['task','mail']};
 const SCHEMA={
  task:'{"type":"task","title":"...","due":"YYYY-MM-DD veya boş","company":"Carena Group|Carenaparts|Enacore|OtoBakımEvi|Kişisel","priority":"yüksek|normal|düşük","owner":"asistan|muhasebe|ik|bt|hukuk|operasyon|satis|arge (işi kim yapacak)"}',
  fin:'{"type":"fin","kind":"gelir|gider","amount":12345.5,"cur":"TRY|EUR|USD","company":"Carena Group|Carenaparts|Enacore|OtoBakımEvi|Kişisel","cat":"kategori","desc":"açıklama","date":"YYYY-MM-DD"}',
@@ -1342,6 +1352,97 @@ async function fireNow(manual){
   }catch(e){toast('asistan','Claude\'a gönderilemedi: '+(e.message||e)+'. İşler sırada bekliyor.')}
   finally{firing=false}
 }
+
+/* ===== Ses: sesle yazdırma, sesli okuma ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recT=null;
+function stripMd(t){return String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*_>`|]/g,'').replace(/\n{2,}/g,'. ').replace(/\s+/g,' ').trim()}
+function micToggle(id,btn){
+  if(!SR){toast('asistan','Bu tarayıcı sesle yazmayı desteklemiyor. iPhone\'da klavyedeki mikrofon tuşunu kullanabilirsin.');return}
+  if(rec){try{rec.stop()}catch(e){}return}
+  const el=$(id);if(!el)return;const base=el.value?el.value.replace(/\s*$/,' '):'';
+  rec=new SR();rec.lang='tr-TR';rec.interimResults=true;rec.continuous=true;recT=btn;btn.classList.add('rec');
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;el.value=base+t;el.dispatchEvent(new Event('input',{bubbles:true}))};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('asistan','Mikrofon izni verilmedi. Tarayıcının adres çubuğundan mikrofona izin ver.')};
+  rec.onend=()=>{rec=null;if(recT)recT.classList.remove('rec');recT=null;el.focus()};
+  try{rec.start()}catch(e){rec=null;btn.classList.remove('rec')}
+}
+const VOX={};let voices=[];function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^tr/i.test(v.lang))}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(text,k){
+  if(!('speechSynthesis' in window)){toast('asistan','Bu cihaz sesli okumayı desteklemiyor.');return}
+  speechSynthesis.cancel();const parts=stripMd(text).match(/[^.!?]+[.!?]*/g)||[];
+  const i=Math.max(0,DEPTS.indexOf(k));const v=voices.length?voices[i%voices.length]:null;
+  parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang='tr-TR';if(v)u.voice=v;u.rate=1.02;u.pitch=0.85+(i%5)*0.08;speechSynthesis.speak(u)});
+}
+function autoSayOn(){try{return localStorage.getItem('cr_autosay')==='1'}catch(e){return false}}
+let lastSaid=0;
+function autoSayCheck(){if(!autoSayOn())return;const ms=[...D.team].filter(m=>m.from!=='erhan'&&m.at>lastSaid).sort((a,b)=>a.at-b.at);
+  if(!lastSaid){lastSaid=Date.now();return}
+  ms.forEach(m=>{if(Date.now()-m.at<10*60000){const w=who(m.from);say(w.n+' diyor ki: '+m.text,m.from)}lastSaid=Math.max(lastSaid,m.at)})}
+/* ===== Görüntülü toplantı odası (Jitsi, ücretsiz) ===== */
+function meetRoom(){return (D.config&&D.config.meetRoom)||''}
+function meetTab(){const r=meetRoom();const url=r?'https://meet.jit.si/'+r:'';
+  return `<div class="meet"><p class="note">Gerçek kişilerle (personel, bayi, müşteri) sesli ve görüntülü toplantı odası. Ücretsizdir; kurulum gerekmez. Odayı ilk açan kişi bir kez Google ile giriş yapar ve oda sahibi olur.</p>
+  ${r?`<div class="btns"><button class="btn" data-meet-join>Odaya katıl</button><a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener">Yeni sekmede aç</a><button class="btn alt" data-meet-copy>Davet bağlantısını kopyala</button><button class="btn alt" data-meet-new>Yeni oda adresi</button></div><p class="note">Oda adresi: <b>${esc(url)}</b><br>iPhone'da en iyi deneyim için "Yeni sekmede aç" ya da Jitsi Meet uygulamasını kullan.</p><div id="meetBox"></div>`
+  :`<button class="btn" data-meet-new>Toplantı odasını oluştur</button>`}
+  <p class="note" style="margin-top:14px">🔊 Sesli kullanım: Ekip sohbetinde ve departman sohbetlerinde 🎤 ile konuşarak yazabilir, cevapların yanındaki 🔊 ile dinleyebilirsin.</p>
+  <label class="vchk"><input type="checkbox" data-autosay ${autoSayOn()?'checked':''}><span>Ekipten gelen yeni cevapları otomatik sesli oku (bu cihazda)</span></label></div>`}
+async function meetNew(){const a='abcdefghjkmnpqrstuvwxyz23456789';let r='CarenaGroup-';const b=crypto.getRandomValues(new Uint8Array(12));b.forEach(x=>r+=a[x%a.length]);
+  try{await db.doc('config/company').update({meetRoom:r})}catch(e){toast('asistan','Oda kaydedilemedi.');return}
+  D.config={...(D.config||{}),meetRoom:r};toast('asistan','Toplantı odası hazır.');if(cur==='toplanti'&&tab==='Görüntülü Oda')renderTab()}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-mic],[data-say-rep],[data-say-team],[data-meet-join],[data-meet-copy],[data-meet-new],[data-weekly]');if(!t)return;
+  if(t.dataset.mic){e.preventDefault();micToggle(t.dataset.mic,t);return}
+  if(t.dataset.sayRep){e.preventDefault();e.stopPropagation();const r=D.reports.find(x=>x.id===t.dataset.sayRep);if(r)say(r.title+'. '+(r.body||''),r.dept);return}
+  if(t.hasAttribute('data-say-team')){e.preventDefault();const m=D.team.find(x=>x.id===t.dataset.sayTeam);if(m)say(m.text,m.from);return}
+  if(t.hasAttribute('data-meet-join')){const box=$('meetBox');if(box)box.innerHTML=`<iframe src="https://meet.jit.si/${esc(meetRoom())}#config.prejoinPageEnabled=true&interfaceConfig.LANG_DETECTION=false&config.defaultLanguage=tr" allow="camera; microphone; display-capture; fullscreen; autoplay; clipboard-write"></iframe>`;return}
+  if(t.hasAttribute('data-meet-copy')){const u='https://meet.jit.si/'+meetRoom();try{await navigator.clipboard.writeText(u);toast('asistan','Davet bağlantısı kopyalandı.')}catch(x){prompt('Bağlantı:',u)}return}
+  if(t.hasAttribute('data-meet-new')){if(meetRoom()&&!confirm('Yeni bir oda adresi oluşturulsun mu? Eski bağlantı artık kullanılmaz.'))return;await meetNew();return}
+  if(t.hasAttribute('data-weekly')){const el=$('mGen');if(el){el.value='Haftalık değerlendirme: geçen haftanın sonuçları, geciken işler, finans durumu, bu haftanın öncelikleri ve her departmanın ihtiyaçları.';el.dispatchEvent(new Event('input',{bubbles:true}))}return}
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-autosay]');if(!t)return;try{localStorage.setItem('cr_autosay',t.checked?'1':'0')}catch(x){}lastSaid=Date.now();if(t.checked)say('Sesli okuma açık.','asistan')});
+
+/* ===== Ekip isimleri ===== */
+const DEF_NAMES={};DEPTS.forEach(k=>DEF_NAMES[k]=STAFF[k].n);
+function applyNames(){const o=(D.config&&D.config.names)||{};let ch=false;DEPTS.forEach(k=>{const n=String(o[k]||'').trim().slice(0,24)||DEF_NAMES[k];if(STAFF[k].n!==n){STAFF[k].n=n;ch=true}});if(ch){try{renderMembers()}catch(e){}}}
+function namesTab(){return `<form class="f" id="namesF"><p class="note">Yapay zekâ çalışanlarının isimlerini buradan değiştirebilirsin. Departman ve görevleri aynı kalır; sohbet etiketleri (@muhasebe gibi) çalışmaya devam eder.</p>
+  ${DEPTS.map(k=>`<label style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center"><span><span class="mini" style="background:${STAFF[k].c};display:inline-block;width:10px;height:10px;border-radius:50%"></span> ${esc(STAFF[k].room)}</span><input data-nm="${k}" maxlength="24" value="${esc(STAFF[k].n)}" placeholder="${esc(DEF_NAMES[k])}"></label>`).join('')}
+  <div class="btns"><button class="btn">Kaydet</button><button type="button" class="btn alt" data-nm-reset>Varsayılan isimlere dön</button></div></form>`}
+/* ===== Mail onayı (Natro) ===== */
+function mailTab(){const ms=(D.mails||[]);const w=ms.filter(m=>m.status==='taslak'),o=ms.filter(m=>m.status!=='taslak').slice(0,15);
+  const one=m=>`<div class="card" style="margin-bottom:12px" data-mail="${esc(m.id)}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(STAFF[m.dept]?.n||'')} <small>${esc(STAFF[m.dept]?.r||'')}</small></b><small>${fmtT(m.at)}</small></div>
+   <label>Kime<input data-mf="to" value="${esc(m.to||'')}" placeholder="ornek@firma.com (virgülle birden çok)"></label><label>Konu<input data-mf="subject" value="${esc(m.subject||'')}"></label><label>Metin<textarea data-mf="body" style="min-height:180px">${esc(m.body||'')}</textarea></label>
+   ${m.err?`<p class="note" style="color:#d93a3a">Son hata: ${esc(m.err)}</p>`:''}<div class="btns"><button type="button" class="btn" data-mail-send="${esc(m.id)}">Onayla ve gönder</button><button type="button" class="btn alt" data-mail-save="${esc(m.id)}">Değişiklikleri kaydet</button><button type="button" class="btn alt" data-mail-del="${esc(m.id)}">Sil</button></div></div>`;
+  return `<p class="note">Departmanların hazırladığı mailler burada bekler. Sen onaylamadan hiçbir mail gitmez. Gönderilen maillerin bir kopyası kendi adresine de gelir.</p>
+  <details style="margin:8px 0 14px"><summary class="btn alt" style="display:inline-block">Yeni mail yaz</summary><div class="card" style="margin-top:8px" data-mail="new"><label>Departman<select data-mf="dept">${DEPTS.map(k=>`<option value="${k}">${esc(STAFF[k].room)} · ${esc(STAFF[k].n)}</option>`).join('')}</select></label><label>Kime<input data-mf="to"></label><label>Konu<input data-mf="subject"></label><label>Metin<textarea data-mf="body" style="min-height:160px"></textarea></label><div class="btns"><button type="button" class="btn alt" data-mail-save="new">Taslak olarak kaydet</button></div></div></details>
+  <h4>Onay bekleyenler (${w.length})</h4>${w.length?w.map(one).join(''):'<p class="empty">Onay bekleyen mail yok.</p>'}
+  ${o.length?`<h4 style="margin-top:16px">Son gönderilenler</h4><ul class="feed">${o.map(m=>`<li><time>${fmtT(m.sentAt||m.at)}</time><span><b>${esc(m.subject||'')}</b> → ${esc(m.to||'')} · ${m.status==='gönderildi'?'Gönderildi':'Hata'}</span></li>`).join('')}</ul>`:''}`}
+const EMRE=/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+function mailVals(id){const box=document.querySelector(`[data-mail="${id}"]`);const g=f=>box?.querySelector(`[data-mf="${f}"]`)?.value?.trim()||'';return {to:g('to'),subject:g('subject'),body:box?.querySelector('[data-mf="body"]')?.value||'',dept:g('dept')}}
+document.addEventListener('submit',async e=>{if(e.target.id!=='namesF')return;e.preventDefault();const o={};document.querySelectorAll('[data-nm]').forEach(i=>{const v=i.value.trim().slice(0,24);if(v&&v!==DEF_NAMES[i.dataset.nm])o[i.dataset.nm]=v});
+  try{await db.doc('config/company').update({names:Object.keys(o).length?o:null});D.config={...D.config,names:o};applyNames();toast('asistan','Ekip isimleri kaydedildi.');renderTab()}catch(x){toast('asistan','Kaydedilemedi.')}},true);
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-nm-reset],[data-mail-send],[data-mail-save],[data-mail-del]');if(!t)return;e.preventDefault();
+  if(t.hasAttribute('data-nm-reset')){if(!confirm('Tüm isimler varsayılana dönsün mü?'))return;try{await db.doc('config/company').update({names:null});D.config={...D.config,names:{}};applyNames();renderTab();toast('asistan','Varsayılan isimlere dönüldü.')}catch(x){}return}
+  if(t.dataset.mailDel){if(!confirm('Bu mail taslağı silinsin mi?'))return;await db.doc('mails/'+t.dataset.mailDel).delete();toast('asistan','Taslak silindi.');return}
+  if(t.dataset.mailSave){const id=t.dataset.mailSave,v=mailVals(id);
+    if(id==='new'){if(!v.subject&&!v.body)return;await db.collection('mails').doc(uid()).set({dept:v.dept||'asistan',to:v.to,subject:v.subject.slice(0,200),body:v.body.slice(0,20000),status:'taslak',at:Date.now()});toast('asistan','Taslak kaydedildi.');renderList();return}
+    await db.doc('mails/'+id).update({to:v.to,subject:v.subject.slice(0,200),body:v.body.slice(0,20000)});toast('asistan','Değişiklikler kaydedildi.');return}
+  if(t.dataset.mailSend){const id=t.dataset.mailSend,v=mailVals(id),m=(D.mails||[]).find(x=>x.id===id);if(!m)return;
+    const to=v.to.split(/[,;\s]+/).filter(Boolean);
+    if(!to.length||to.some(a=>!EMRE.test(a))){toast('asistan','Alıcı adresini kontrol et.');return}
+    if(to.length>5){toast('asistan','En fazla 5 alıcı.');return}
+    if(!v.subject||!v.body.trim()){toast('asistan','Konu ve metin boş olamaz.');return}
+    const url=claudeUrl();if(!url){toast('asistan','Bağlantı adresi girilmemiş: CEO katı → Claude Bağlantısı.');return}
+    if(!confirm(`Bu mail gönderilsin mi?\n\nKime: ${to.join(', ')}\nKonu: ${v.subject}\nGönderen: ${STAFF[m.dept]?.n||''} (${STAFF[m.dept]?.r||''})`))return;
+    t.disabled=true;t.textContent='Gönderiliyor…';
+    try{await db.doc('mails/'+id).update({to:to.join(', '),subject:v.subject,body:v.body});
+      const idToken=await firebase.auth().currentUser.getIdToken();
+      const r=await fetch(url.replace(/\/+$/,'')+'/mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,to,subject:v.subject,text:v.body,fromName:'Carena Group · '+(STAFF[m.dept]?.r||'Yönetim').split('·')[0].trim()})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(j.error||('Hata '+r.status));
+      await db.doc('mails/'+id).update({status:'gönderildi',sentAt:Date.now(),err:null});addLog(m.dept,'Mail gönderildi: '+v.subject.slice(0,80));toast('asistan','Mail gönderildi.')}
+    catch(x){await db.doc('mails/'+id).update({err:String(x.message||x).slice(0,300)});toast('asistan','Mail gönderilemedi: '+(x.message||x));t.disabled=false;t.textContent='Onayla ve gönder'}
+    return}
+});
 function claudeTab(){const c=D.claudeCfg||{},q=D.queue,cnt=s=>q.filter(x=>x.status===s).length;
   return `<form class="f" id="clF"><label>Bağlantı adresi (Cloudflare aracısı)<input id="clUrl" placeholder="https://carena-claude.….workers.dev" value="${esc(c.url||'')}"></label><label>Günlük Claude gönderim sınırı<input id="clLim" type="number" min="1" max="60" value="${esc(c.limit||12)}"></label><button class="btn">Kaydet</button></form>
   ${cards([['Durum',c.url?'Bağlı':'Kurulmadı',c.url?'pos':'neg'],['Bugün gönderilen',firesToday()+' / '+fireLimit()],['Sırada bekleyen',String(cnt('bekliyor'))],['Claude çalışıyor',String(cnt('gönderildi'))],['Tamamlanan',String(cnt('tamamlandı'))]])}
@@ -1381,7 +1482,8 @@ function subscribe(){
   on('reports',db.collection('reports').orderBy('at','desc').limit(200),a=>D.reports=a);
   on('log',db.collection('log').orderBy('at','desc').limit(50),a=>D.log=a);
   on('chats',db.collection('chats'),a=>{const o={};a.forEach(c=>o[c.id]=c);D.chats=o});
-  on('config',db.collection('config'),a=>{D.config=a.find(c=>c.id==='company')||{};D.claudeCfg=a.find(c=>c.id==='claude')||{}});
+  on('config',db.collection('config'),a=>{D.config=a.find(c=>c.id==='company')||{};D.claudeCfg=a.find(c=>c.id==='claude')||{};applyNames()});
+  on('mails',db.collection('mails').orderBy('at','desc').limit(60),a=>{D.mails=a});
   on('queue',db.collection('queue').orderBy('at','desc').limit(100),a=>{D.queue=a;if(a.some(q=>q.status==='bekliyor')&&!fireT)scheduleFire(3000)});
 }
 let rq=0;function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{ready=true;renderHome();if(cur&&tab!=='Şirket Notları'&&!(tab==='Sohbet'&&busy[cur]))renderList();checkReminders()})}
