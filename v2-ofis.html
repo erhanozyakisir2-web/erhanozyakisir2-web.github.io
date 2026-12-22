@@ -747,9 +747,11 @@ function finSummary(){
   return Object.entries(by).map(([k,v])=>`${k}: gelir ${v.g}, gider ${v.c}, net ${v.g-v.c}`).join('\n')||'Bu ay kayıt yok.';
 }
 function taskSummary(){const open=D.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).slice(0,40);return open.map(t=>`- ${t.title} | ${t.company||''} | son tarih: ${t.due?fmtD(t.due):'yok'} | öncelik: ${t.priority||'normal'}`).join('\n')||'Açık görev yok.'}
+function cariSummary(){const by={};D.fin.forEach(f=>{if(!f.cust)return;const c=by[f.cust]=by[f.cust]||{g:0,p:0,late:0};if(f.sale){const k=Math.max(0,f.amount-(f.col||0));c.g+=k;if(k>0&&f.due&&f.due<today())c.late+=k}else if(f.type==='tahsilat')c.p+=f.amount});
+  return Object.entries(by).map(([n,c])=>({n,rest:Math.round((c.g-c.p)*100)/100,late:Math.max(0,Math.round((c.late-c.p)*100)/100)})).sort((a,b)=>b.rest-a.rest).slice(0,60).map(c=>`- ${c.n} | kalan bakiye ${c.rest} TL${c.late>0?' | vadesi geçen '+c.late+' TL':''}${c.rest<0?' (avans)':''}`).join('\n')||'Cari hesap yok.'}
 function ctxFor(k){
   if(k==='asistan')return `AÇIK GÖREVLER:\n${taskSummary()}\n\nBU AYIN FİNANS ÖZETİ:\n${finSummary()}\n\nSON RAPORLAR:\n${D.reports.slice(0,6).map(r=>'- ['+(STAFF[r.dept]?.n||r.dept)+'] '+r.title).join('\n')||'yok'}`;
-  if(k==='muhasebe')return `BU AYIN ÖZETİ:\n${finSummary()}\n\nSON KAYITLAR (tarih|tür|tutar|para|şirket|kategori|açıklama):\n${D.fin.slice(0,60).map(f=>[f.date,f.type,f.amount,f.cur,f.company,f.cat,f.desc].join('|')).join('\n')||'Kayıt yok.'}`;
+  if(k==='muhasebe')return `CARİ HESAPLAR (müşteri adı | kalan alacak):\n${cariSummary()}\n\nBU AYIN ÖZETİ:\n${finSummary()}\n\nSON KAYITLAR (tarih|tür|tutar|para|şirket|kategori|açıklama):\n${D.fin.slice(0,60).map(f=>[f.date,f.type,f.amount,f.cur,f.company,f.cat,f.desc].join('|')).join('\n')||'Kayıt yok.'}`;
   if(k==='ik')return `PERSONEL:\n${D.staff.map(p=>`- ${p.name} | ${p.title} | ${p.company} | başlangıç ${fmtD(p.start)} | ${p.status}`).join('\n')||'Kayıtlı personel yok.'}`;
   if(k==='bt')return `BT TALEPLERİ:\n${D.bt.slice(0,40).map(t=>`- ${t.title} | ${t.sys} | ${t.priority} | ${t.status}`).join('\n')||'Talep yok.'}`;
   if(k==='operasyon')return `ÜRETİM / İŞ EMİRLERİ:\n${D.prod.slice(0,40).map(p=>`- ${p.product} | ${p.qty} ${p.unit} | ${p.kind}${p.customer?' ('+p.customer+')':''} | termin ${fmtD(p.due)} | ${p.status}`).join('\n')||'Kayıtlı iş emri yok.'}`;
@@ -1252,7 +1254,7 @@ $('tIn').addEventListener('keydown',e=>{
 $('tIn').addEventListener('blur',()=>setTimeout(()=>$('ac').classList.remove('on'),150));
 
 async function postTeam(m){if(!db)throw {message:'Veritabanı hazır değil.'};await db.collection('team').doc(uid()).set({...m,at:Date.now()})}
-const ALLOWED={asistan:['task','mail'],muhasebe:['task','fin','mail'],ik:['task','mail'],bt:['task','bt','mail'],hukuk:['task','mail'],operasyon:['task','prod','mail'],satis:['task','mail'],sosyal:['task','mail'],kerem:['task','mail'],arge:['task','idea','mail'],b2b:['task','mail'],eticaret:['task','mail'],katalog:['task','mail'],ihracat:['task','mail'],lojistik:['task','mail']};
+const ALLOWED={asistan:['task','mail'],muhasebe:['task','fin','tahsilat','mail'],ik:['task','mail'],bt:['task','bt','mail'],hukuk:['task','mail'],operasyon:['task','prod','mail'],satis:['task','mail'],sosyal:['task','mail'],kerem:['task','mail'],arge:['task','idea','mail'],b2b:['task','mail'],eticaret:['task','mail'],katalog:['task','mail'],ihracat:['task','mail'],lojistik:['task','mail']};
 const SCHEMA={
  task:'{"type":"task","title":"...","due":"YYYY-MM-DD veya boş","company":"Carena Group|Carenaparts|Enacore|OtoBakımEvi|Kişisel","priority":"yüksek|normal|düşük","owner":"asistan|muhasebe|ik|bt|hukuk|operasyon|satis|arge (işi kim yapacak)"}',
  fin:'{"type":"fin","kind":"gelir|gider","amount":12345.5,"cur":"TRY|EUR|USD","company":"Carena Group|Carenaparts|Enacore|OtoBakımEvi|Kişisel","cat":"kategori","desc":"açıklama","date":"YYYY-MM-DD"}',
