@@ -303,7 +303,7 @@ const STAFF={
  ihracat:{n:'Deniz',r:'İthalat, İhracat & Gümrük Müdürü',room:'İthalat · İhracat · Gümrük',c:'#0b7285',h:'#1f1a17',tabs:['Pano','Dosyalar','Belgeler','Sohbet','Raporlar'],
   idle:['GTİP araştırıyor','Proforma hazırlıyor','Gümrük müşaviriyle görüşüyor'],
   docs:['Proforma fatura şablonu','Ticari fatura ve çeki listesi','Menşe ve EUR.1 kontrol listesi','GTİP araştırma notu','İhracat fiyat teklifi (EXW/FOB/CIF)','Gümrük beyannamesi hazırlık listesi','Hedef ülke pazar ve mevzuat notu'],
-  sys:'Sen Deniz, Carena Group\'un ithalat, ihracat ve gümrük müdürüsün. Carenaparts\'ın Avrupa operasyonları (Nürnberg ofisi), yedek parça ithalatı ve Enacore ürünlerinin ihracatı senin alanın: GTİP sınıflandırması, teslim şekilleri (Incoterms), proforma ve ticari fatura, çeki listesi, menşe belgeleri (EUR.1, A.TR), gümrük beyannamesi, dahilde işleme, hedef ülke mevzuatı (CLP, REACH gibi). Kesin gümrük işlemleri için gümrük müşavirinin onayı gerektiğini belirtirsin.'},
+  sys:'Sen Deniz, Carena Group\'un ithalat, ihracat ve gümrük müdürüsün. Carenaparts\'ın Avrupa operasyonları (Belçika ofisi), Enacore\'un Belçika deposu, yedek parça ithalatı ve Enacore ürünlerinin ihracatı senin alanın: GTİP sınıflandırması, teslim şekilleri (Incoterms), proforma ve ticari fatura, çeki listesi, menşe belgeleri (EUR.1, A.TR), gümrük beyannamesi, dahilde işleme, hedef ülke mevzuatı (CLP, REACH gibi). Kesin gümrük işlemleri için gümrük müşavirinin onayı gerektiğini belirtirsin.'},
  lojistik:{n:'Serkan',r:'Lojistik & Depo Müdürü',room:'Lojistik · Depo',c:'#a0522d',h:'#3b2b20',tabs:['Pano','Sevkiyatlar','Belgeler','Sohbet','Raporlar'],
   idle:['Sevkiyatları planlıyor','Kargo firmasıyla görüşüyor','Stok sayımı'],
   docs:['Haftalık sevkiyat planı','Kargo firması karşılaştırması','Depo yerleşim planı','Stok sayım talimatı','Hasarlı kargo tutanağı','Teslimat süresi (SLA) politikası','Paketleme standardı'],
@@ -741,7 +741,7 @@ async function enqueue(k,prompt,m={}){if(!db)return;try{await db.collection('que
 async function addLog(k,text){if(!db)return;try{await db.collection('log').doc(uid()).set({dept:k,text,at:Date.now()})}catch(e){}}
 async function addReport(k,title,body,extra={}){if(!db)throw new Error('db');const id=uid();await db.collection('reports').doc(id).set({dept:k,title,body,at:Date.now(),source:'ofis',read:false,...extra});return id}
 function companyCtx(){
-  return `ŞİRKET BİLGİSİ:\nAna şirket: Carena Group Otomotiv Tekstil Tasarım Sanayi ve Ticaret Limited Şirketi (kurucu ve CEO: Erhan Özyakışır, İstanbul Maltepe).\nAlt şirketler:\n- Carenaparts: B2B otomotiv yedek parça satışı (Avrupa operasyonları, Nürnberg ofisi).\n- OtoBakımEvi: perakende satış (otomotiv bakım ürünleri, çok kanallı e-ticaret).\n- Enacore: oto bakım ürünlerinin üretimi, B2B ve B2C satışı, bayilik; fason üretim.\nDepartmanlar: Muhasebe (Murat), İnsan Kaynakları (Elif), Bilgi Teknolojileri (Burak), Hukuk (Selin), Operasyon/Üretim (Hakan), Satış/Pazarlama (Zeynep, tasarımcı Kerem), Ar-Ge/Ürün (Can), Yönetici asistanı (Defne).${D.config.notes?`\n\nERHAN BEY'İN ŞİRKET NOTLARI:\n${D.config.notes}`:''}\n\nBugünün tarihi: ${fmtD(today())}.`;
+  return `ŞİRKET BİLGİSİ:\nAna şirket: Carena Group Otomotiv Tekstil Tasarım Sanayi ve Ticaret Limited Şirketi (kurucu ve CEO: Erhan Özyakışır, İstanbul Maltepe).\nAlt şirketler:\n- Carenaparts: B2B otomotiv yedek parça satışı (Avrupa operasyonları, Belçika ofisi).\n- OtoBakımEvi: perakende satış (otomotiv bakım ürünleri, çok kanallı e-ticaret).\n- Enacore: oto bakım ürünlerinin üretimi, B2B ve B2C satışı, bayilik; fason üretim.\nDepartmanlar: Muhasebe (Murat), İnsan Kaynakları (Elif), Bilgi Teknolojileri (Burak), Hukuk (Selin), Operasyon/Üretim (Hakan), Satış/Pazarlama (Zeynep, tasarımcı Kerem), Ar-Ge/Ürün (Can), Yönetici asistanı (Defne).${D.config.notes?`\n\nERHAN BEY'İN ŞİRKET NOTLARI:\n${D.config.notes}`:''}\n\nBugünün tarihi: ${fmtD(today())}.`;
 }
 function finSummary(){
   const mo=today().slice(0,7);const by={};
@@ -915,7 +915,7 @@ function renderTab(){
   } else if(tab==='Raporlar'){
     h=`<div id="list"></div>`;
   } else if(tab==='Görevler'){
-    h=`<form class="f" id="taskF"><label>Görev<input id="tTitle" data-keep required placeholder="Örn. Nürnberg tedarikçisine teklif gönder" value="${keep('tTitle')}"></label>
+    h=`<form class="f" id="taskF"><label>Görev<input id="tTitle" data-keep required placeholder="Örn. Belçika deposuna sevkiyat planla" value="${keep('tTitle')}"></label>
     <div class="row"><label>Son tarih<input type="date" id="tDue" value="${keep('tDue')||today()}"></label><label>Saat<input type="time" id="tTime" value="${keep('tTime')}"></label></div>
     <div class="row"><label>Kategori<select id="tCo">${opt(katList().map(k=>k.ad),katList()[0].ad)}</select></label><label>Öncelik<select id="tPr">${opt(['yüksek','normal','düşük'],'normal')}</select></label></div>
     <button class="btn">Görevi Defne'ye ver</button></form>

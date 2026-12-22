@@ -674,7 +674,7 @@
           </div>
 
           <div class="doc-foot">
-            <div><b>Carena Group</b> · TR / İstanbul — DE / Nürnberg</div>
+            <div><b>Carena Group</b> · TR / İstanbul — BE / Belçika</div>
             <div>+90 532 747 27 05 · info@carenagroup.com</div>
           </div>
         </div>
@@ -1155,6 +1155,7 @@ async function loadDB(){
   quotes.forEach(q => bumpSeqFrom(q.no));   // eski kayıtlarla tutarlılık
   if(!$("f_no").value) $("f_no").value = nextQuoteNo();
   renderCariSelect(); renderQuoteList(); renderDashboard(); renderPreview();
+  setTimeout(()=>{ backfillQuoteImages().catch(()=>{}); }, 2500);
 }
 
 /* ---------- Cari ---------- */
@@ -1457,6 +1458,42 @@ async function getKur(cu){
     return +o[cu]||0;
   }catch(e){ return c&&c[cu]?+c[cu]:0; }
 }
+/* ---------- Teklif görseli → Finans satış kaydı ---------- */
+async function renderPaperImage(){
+  const clone=$("paper").cloneNode(true);clone.classList.add("pdf-clone");clone.removeAttribute("id");
+  clone.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  const holder=document.createElement("div");holder.style.cssText="position:absolute;top:0;left:0;width:794px;z-index:-9999;background:#fff;";
+  holder.setAttribute("aria-hidden","true");holder.appendChild(clone);document.body.appendChild(holder);
+  const sy=window.scrollY;window.scrollTo(0,0);
+  try{await new Promise(r=>setTimeout(r,80));
+    const c=await html2canvas(clone,{scale:1.5,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,windowWidth:794,width:clone.offsetWidth,height:clone.offsetHeight});
+    let q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>1800000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}return d}
+  finally{holder.remove();window.scrollTo(0,sy)}
+}
+async function quoteImage(q){
+  if(typeof html2canvas!=="function")throw new Error("html2canvas yok");
+  const prev=snapshotQuote(),pl=state.lang,pc=state.currency,oldToast=window.toast;window.toast=()=>{};
+  try{loadQuote(q);renderPreview();return await renderPaperImage()}
+  finally{loadQuote({...prev,lang:pl,currency:pc});renderPreview();window.toast=oldToast}
+}
+async function attachQuoteImage(q){
+  if(!fbUser)return false;
+  const U=firebase.database().ref("users/"+fbUser.uid),ref=U.child("tx/tkf-"+q.id);
+  const ex=(await ref.get()).val();if(!ex)return false;
+  if(Array.isArray(ex.receipts)&&ex.receipts.length)return false;
+  const img=await quoteImage(q);
+  const id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  await U.child("photos/"+id).set(img);
+  await ref.child("receipts").set([id]);
+  return true;
+}
+let backfillDone=false,backfillTry=0;
+async function backfillQuoteImages(){
+  if(backfillDone)return;if(!fbUser||!quotes.length){backfillTry=(backfillTry||0)+1;if(backfillTry<8)setTimeout(()=>backfillQuoteImages().catch(()=>{}),4000);return}backfillDone=true;
+  const acc=quotes.filter(q=>q.status==="accepted");let n=0;
+  for(const q of acc){try{if(await attachQuoteImage(q))n++}catch(e){}}
+  if(n)toast(n+" teklifin görseli Finans'taki satış kaydına eklendi");
+}
 async function syncSale(q){
   if(!fbUser) return;
   const ref=firebase.database().ref("users/"+fbUser.uid+"/tx/tkf-"+q.id);
@@ -1472,6 +1509,7 @@ async function syncSale(q){
     const d=new Date().toISOString().slice(0,10);
     await ref.set(clean({id:"tkf-"+q.id,type:"gelir",sale:true,cust:q.name||"",inst:q.name||"",name:"Teklif "+q.no,cat:"Satış",date:d,due:"",amount:tl,...fxo,col:0,paid:false,no:q.no,note:"Tekliften otomatik oluştu",receipts:[]}));
     toast("Finans'ta cari alacak kaydı açıldı");
+    try{ if(await attachQuoteImage(q)) toast("Teklif görseli satış kaydına eklendi"); }catch(e){ toast("Teklif görseli eklenemedi"); }
   }else if(ex){
     if(+ex.col>0){ toast("Bu teklifin Finans'ta tahsilatı var, satış kaydı korundu"); return; }
     await ref.remove(); toast("Finans'taki satış kaydı kaldırıldı");
