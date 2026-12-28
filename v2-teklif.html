@@ -1656,7 +1656,35 @@ function switchView(v){
 }
 
 /* ---------- PDF ---------- */
-async function downloadPdf(){
+const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));
+function pdfSheet(blob,fname,mode){
+  const old=document.getElementById("pdfSheet");if(old)old.remove();
+  const url=URL.createObjectURL(blob),ov=document.createElement("div");ov.id="pdfSheet";
+  ov.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(10,20,40,.55);display:flex;align-items:flex-end;justify-content:center";
+  const bs="display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:12px;padding:14px;margin:8px 0;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer";
+  ov.innerHTML=`<div style="background:#fff;color:#14202b;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 18px 24px;font-family:system-ui,sans-serif">
+   <div style="font-weight:800;font-size:18px">✅ PDF hazır</div>
+   <div style="font-size:13px;color:#5b6977;margin:4px 0 8px;word-break:break-all">${fname}</div>
+   <div style="font-size:13px;color:#5b6977;margin-bottom:6px">${mode==="print"?"Yazdırmak için aşağıdaki Paylaş düğmesine basın, açılan menüden <b>Yazdır</b> seçin.":"Kaydetmek için Paylaş düğmesine basın, <b>Dosyalara Kaydet</b> seçin. WhatsApp veya e-posta ile de gönderebilirsiniz."}</div>
+   <button id="psShare" style="${bs};background:#f08a24;color:#fff">📤 Paylaş / Kaydet / Yazdır</button>
+   <button id="psOpen" style="${bs};background:#eef1f4;color:#14202b">📂 PDF'i aç</button>
+   <a id="psDl" href="${url}" download="${fname}" style="${bs};background:#eef1f4;color:#14202b">⬇ Doğrudan indir</a>
+   <button id="psClose" style="${bs};background:none;color:#5b6977">Kapat</button></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  ov.querySelector("#psClose").onclick=close;
+  ov.addEventListener("click",e=>{if(e.target===ov)close()});
+  ov.querySelector("#psShare").onclick=async()=>{
+    const file=new File([blob],fname,{type:"application/pdf"});
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname})}
+      else{toast("Bu cihaz paylaşımı desteklemiyor; 'PDF'i aç' düğmesini deneyin.")}
+    }catch(e){if(e&&e.name!=="AbortError")toast("Paylaşılamadı; 'PDF'i aç' düğmesini deneyin.")}
+  };
+  ov.querySelector("#psOpen").onclick=()=>{const w=window.open(url,"_blank");if(!w)toast("Açılamadı; 'Doğrudan indir' düğmesini deneyin.")};
+}
+async function downloadPdf(mode){
+  if(typeof mode!=="string")mode="pdf";
   const t = T();
   toast(t.toastPdf);
   const src = $("paper");
@@ -1703,12 +1731,13 @@ async function downloadPdf(){
 
     const name = ($("f_name").value || "Carena").replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/\s+/g,"_");
     const dateStr = ($("f_date").value || new Date().toISOString().slice(0,10));
-    pdf.save(`${t.fileWord}_${name}_${dateStr}.pdf`);
+    const fname=`${t.fileWord}_${name}_${dateStr}.pdf`;
     cleanup();
-    toast(t.toastDone);
+    if(IS_MOBILE){ pdfSheet(pdf.output("blob"),fname,mode); }
+    else { pdf.save(fname); toast(t.toastDone); }
   }catch(e){
     cleanup();
-    window.print();
+    if(IS_MOBILE){ toast("PDF oluşturulamadı, tekrar deneyin."); } else window.print();
   }
 }
 
@@ -1750,8 +1779,8 @@ function init(){
     state.items.push({qty:1, unit:T().unitDefault, brand:"", desc:"", price:0, cost:0, note:""});
     renderItemsEditor(); renderPreview();
   });
-  $("btnPdf").addEventListener("click", downloadPdf);
-  $("btnPrint").addEventListener("click", ()=>window.print());
+  $("btnPdf").addEventListener("click", ()=>downloadPdf("pdf"));
+  $("btnPrint").addEventListener("click", ()=>{ if(IS_MOBILE) downloadPdf("print"); else window.print(); });
   $("btnSaveQuote").addEventListener("click", saveQuote);
   $("btnNewQuote").addEventListener("click", newBlankQuote);
   $("btnCariSave").addEventListener("click", saveCustomer);
