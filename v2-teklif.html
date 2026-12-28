@@ -209,6 +209,27 @@
 
   /* kayıtlı teklifler */
   .qlist{display:flex; flex-direction:column; gap:8px; max-height:340px; overflow:auto;}
+  .qbar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 12px !important;}
+  .qbar .btn-sm{min-height:42px; font-size:14px; font-weight:700;}
+  .qbar #btnOpenSaved{flex:1 1 auto;}
+  .qcount{display:inline-block; min-width:22px; padding:1px 7px; border-radius:99px; background:var(--orange); color:#fff; font-size:12px; margin-left:6px;}
+  .qdrawer{position:fixed; inset:0; z-index:9000; background:rgba(10,20,40,.5); display:none; align-items:flex-start; justify-content:center; overflow:auto; padding:18px 10px;}
+  .qdrawer.on{display:flex;}
+  .qd-box{background:#fff; width:100%; max-width:640px; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden;}
+  .qd-head{display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:2;}
+  .qd-head h2{margin:0; font-size:18px;}
+  .qd-head button{border:0; background:#eef1f4; border-radius:10px; width:42px; height:42px; font-size:18px; cursor:pointer;}
+  .qd-body{padding:12px 14px 16px;}
+  .qd-body>.card{border:0; box-shadow:none; padding:0; margin:0;}
+  .qd-body>.card>h2{display:none;}
+  .qd-body .qlist{max-height:none; overflow:visible;}
+  .qd-body #qSearch{width:100%; box-sizing:border-box; margin-bottom:10px;}
+  .qd-body .qitem{flex-wrap:wrap; gap:8px 10px; padding:12px;}
+  .qd-body .qitem .qmain{flex:1 1 100%;}
+  .qd-body .qitem .qname{white-space:normal;}
+  .qd-body .qitem .qsum{flex:1 1 auto; font-size:14px;}
+  .qd-body .qitem [data-act=load]{flex:0 0 auto; min-height:42px; padding:0 22px; background:var(--orange); color:#fff; border-color:var(--orange);}
+  .qd-body .qitem [data-act=del]{flex:0 0 auto; min-height:42px; min-width:46px; margin-left:18px;}
   .qitem{
     border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#FBFCFE;
     display:flex; align-items:center; gap:10px;
@@ -519,6 +540,7 @@
 <div class="wrap">
   <!-- ============ EDIT PANEL ============ -->
   <div class="panel">
+    <div class="card qbar"><button type="button" class="btn-sm warm" id="btnOpenSaved">📂 <span data-i18n="secSaved">Kayıtlı Teklifler</span><span class="qcount" id="qCount">0</span></button><button type="button" class="btn-sm" id="btnNewTop" data-i18n="newQuote">+ Yeni Boş Teklif</button></div>
     <div class="card">
       <h2 data-i18n="secQuote">Teklif Bilgileri</h2>
       <div class="grid3">
@@ -587,6 +609,7 @@
         <label data-i18n="filterCari">Cariye Göre Filtrele</label>
         <select id="qFilter"></select>
       </div>
+      <input id="qSearch" type="search" placeholder="🔎 Müşteri veya teklif no ara">
       <div class="qlist" id="qList"></div>
       <div class="backup-row">
         <button type="button" class="btn-sm" id="btnBackup">⬇ <span data-i18n="backup">Yedek İndir</span></button>
@@ -1263,6 +1286,22 @@ async function deleteQuote(id){
   renderQuoteList();
   toast(T().quoteDeleted);
 }
+function openSaved(){ const d=$("qDrawer"); if(d){ d.classList.add("on"); document.body.style.overflow="hidden"; } }
+function closeSaved(){ const d=$("qDrawer"); if(d){ d.classList.remove("on"); document.body.style.overflow=""; } }
+function setupSavedDrawer(){
+  if($("qDrawer")) return;
+  const card=$("qList").closest(".card"); if(!card) return;
+  const d=document.createElement("div"); d.id="qDrawer"; d.className="qdrawer";
+  d.innerHTML='<div class="qd-box"><div class="qd-head"><h2 data-i18n="secSaved">Kayıtlı Teklifler</h2><button type="button" id="qdClose" aria-label="Kapat">✕</button></div><div class="qd-body"></div></div>';
+  document.body.appendChild(d);
+  d.querySelector(".qd-body").appendChild(card);
+  d.addEventListener("click",e=>{ if(e.target===d) closeSaved(); });
+  $("qdClose").addEventListener("click",closeSaved);
+  $("btnOpenSaved").addEventListener("click",openSaved);
+  $("btnNewTop").addEventListener("click",()=>$("btnNewQuote").click());
+  $("qSearch").addEventListener("input",renderQuoteList);
+  $("btnNewQuote").addEventListener("click",closeSaved);
+}
 function renderQuoteList(){
   const t = T(), box = $("qList");
   // cari filtre menüsünü doldur
@@ -1274,7 +1313,11 @@ function renderQuoteList(){
     names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
   if(names.includes(curF)) fsel.value = curF;
 
-  const shown = fsel.value ? quotes.filter(q => (q.name||"").trim() === fsel.value) : quotes;
+  let shown = fsel.value ? quotes.filter(q => (q.name||"").trim() === fsel.value) : quotes;
+  const term = (($("qSearch")||{}).value||"").trim().toLowerCase();
+  if(term) shown = shown.filter(q => ((q.name||"")+" "+(q.no||"")).toLowerCase().includes(term));
+  shown = [...shown].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")) || String(b.no||"").localeCompare(String(a.no||"")));
+  const qc=$("qCount"); if(qc) qc.textContent=quotes.length;
 
   box.innerHTML = "";
   if(!shown.length){
@@ -1299,7 +1342,7 @@ function renderQuoteList(){
       <div class="qsum">${esc(money)}</div>
       <button type="button" class="btn-sm" data-act="load">${esc(t.load)}</button>
       <button type="button" class="btn-sm red" data-act="del">✕</button>`;
-    div.querySelector('[data-act="load"]').addEventListener("click", ()=>loadQuote(q));
+    div.querySelector('[data-act="load"]').addEventListener("click", ()=>{ loadQuote(q); closeSaved(); window.scrollTo({top:0,behavior:"smooth"}); });
     div.querySelector('[data-act="del"]').addEventListener("click", ()=>deleteQuote(q.id));
     box.appendChild(div);
   });
@@ -1471,6 +1514,7 @@ async function renderPaperImage(){
   finally{holder.remove();window.scrollTo(0,sy)}
 }
 async function quoteImage(q){
+  try{await ensurePdfLibs()}catch(e){}
   if(typeof html2canvas!=="function")throw new Error("html2canvas yok");
   const prev=snapshotQuote(),pl=state.lang,pc=state.currency,oldToast=window.toast;window.toast=()=>{};
   try{loadQuote(q);renderPreview();return await renderPaperImage()}
@@ -1656,6 +1700,11 @@ function switchView(v){
 }
 
 /* ---------- PDF ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("PDF kütüphanesi yüklenemedi (internet?)"));document.head.appendChild(e)})}
+async function ensurePdfLibs(){
+  if(typeof html2canvas!=="function") await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  if(!(window.jspdf&&window.jspdf.jsPDF)) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+}
 const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));
 function pdfSheet(blob,fname,mode){
   const old=document.getElementById("pdfSheet");if(old)old.remove();
@@ -1704,9 +1753,11 @@ async function downloadPdf(mode){
   const cleanup = ()=>{ holder.remove(); window.scrollTo(0, prevScroll); };
 
   try{
+    await ensurePdfLibs();
     await new Promise(r => setTimeout(r, 60));   // yerleşimin oturmasını bekle
+    const sc = Math.max(1, Math.min(2, Math.sqrt((IS_MOBILE?6e6:16e6)/(794*Math.max(1,clone.offsetHeight)))));
     const canvas = await html2canvas(clone, {
-      scale:2, useCORS:true, backgroundColor:"#ffffff",
+      scale:sc, useCORS:true, backgroundColor:"#ffffff",
       scrollX:0, scrollY:0, windowWidth:794,
       width:clone.offsetWidth, height:clone.offsetHeight
     });
@@ -1737,7 +1788,7 @@ async function downloadPdf(mode){
     else { pdf.save(fname); toast(t.toastDone); }
   }catch(e){
     cleanup();
-    if(IS_MOBILE){ toast("PDF oluşturulamadı, tekrar deneyin."); } else window.print();
+    if(IS_MOBILE){ toast("PDF oluşturulamadı: "+((e&&e.message)||e)); } else window.print();
   }
 }
 
@@ -1779,6 +1830,7 @@ function init(){
     state.items.push({qty:1, unit:T().unitDefault, brand:"", desc:"", price:0, cost:0, note:""});
     renderItemsEditor(); renderPreview();
   });
+  setupSavedDrawer();
   $("btnPdf").addEventListener("click", ()=>downloadPdf("pdf"));
   $("btnPrint").addEventListener("click", ()=>{ if(IS_MOBILE) downloadPdf("print"); else window.print(); });
   $("btnSaveQuote").addEventListener("click", saveQuote);
