@@ -331,7 +331,7 @@ const STAFF={
   idle:['Sözleşme inceliyor','KVKK kontrolü','Marka dosyası'],
   docs:['Bayilik sözleşmesi taslağı','Fason üretim sözleşmesi taslağı','Tedarik / satış sözleşmesi taslağı','Gizlilik sözleşmesi (NDA)','KVKK aydınlatma metni','Mesafeli satış sözleşmesi','Ön bilgilendirme formu','İhtarname taslağı','Marka tescil kontrol listesi','İş sözleşmesi taslağı','Distribütörlük sözleşmesi taslağı'],
   sys:'Sen Selin, Carena Group\'un hukuk müşavirisin. Türk Ticaret Kanunu, Türk Borçlar Kanunu, KVKK, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve mesafeli satış mevzuatı, marka tescili (TÜRKPATENT), bayilik, distribütörlük ve fason üretim sözleşmeleri, ihracat ve AB ürün mevzuatının (ör. CLP, REACH) temellerini bilirsin. Riskleri açıkça söylersin. Hazırladığın her belge taslaktır; imzadan veya kullanımdan önce bir avukatın kontrol etmesi gerektiğini belgenin başında tek cümleyle belirtirsin.'},
- operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Hesaplama','Maliyet Listesi','Belgeler','Sohbet','Raporlar'],
+ operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Hesaplama','Maliyet Listesi','Ürün Listesi','Belgeler','Sohbet','Raporlar'],
   idle:['Dolum hattını izliyor','Hammadde kontrolü','Üretim planı'],
   docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Hammadde ve ambalaj ihtiyaç listesi','Tedarikçi değerlendirme formu','Fason üretim teklif hesabı','Üretim maliyet analizi'],
   sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol) ve fason üretim siparişlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin. Sevkiyat ve depo Lojistik\'in (Serkan) işidir.'},
@@ -345,7 +345,7 @@ const KEREM=STAFF.sosyal;
 
 const STYLE='Erhan Bey\'e hitap et. Türkçe, net, kısa ve uygulanabilir yaz; gereksiz giriş yapma. Başlık ve madde kullanabilirsin (## başlık, - madde, **kalın**). Rakam uydurma; veri yoksa açıkça söyle.';
 
-const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],enm:[],prod:[],team:[],quotes:[],debts:[],queue:[],mails:[],approvals:[]};
+const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],enm:[],enu:[],prod:[],team:[],quotes:[],debts:[],queue:[],mails:[],approvals:[]};
 let db=null,sample=null,webOK=false,cur=null,tab=null,ready=false;
 const busy={};const DRAFT={};
 
@@ -954,7 +954,7 @@ function renderTab(){
     h=`<form class="f" id="btF"><label>Talep / sorun<input id="bTitle" data-keep required placeholder="Örn. B2B portalda sipariş e-postası gitmiyor" value="${keep('bTitle')}"></label>
     <div class="row"><label>Sistem<select id="bSys">${opt(['Web sitesi','B2B bayi portalı','Carena Yönetim','E-ticaret / pazaryeri','E-fatura','E-posta','Donanım','Ağ / internet','Güvenlik','Diğer'],'Web sitesi')}</select></label><label>Öncelik<select id="bPr">${opt(['yüksek','normal','düşük'],'normal')}</select></label></div>
     <label>Detay (isteğe bağlı)<textarea id="bNote" data-keep placeholder="Ne oluyor, ne zamandan beri, hata mesajı…">${keep('bNote')}</textarea></label><button class="btn">Talebi Burak'a ilet</button></form><div id="list"></div>`;
-  } else if(tab==='Maliyet Listesi'){
+  } else if(tab==='Maliyet Listesi'||tab==='Ürün Listesi'){
     h=`<div id="list"></div>`;
   } else if(tab==='Hesaplama'){
     h=`<div id="hcWrap"></div>`;
@@ -1016,7 +1016,8 @@ function renderList(){
     const ST=['Planlandı','Üretimde','Kalite kontrol','Sevke hazır','Tamamlandı'];const ps=[...D.prod].sort((a,b)=>(a.status==='Tamamlandı')-(b.status==='Tamamlandı')||(a.due||'9').localeCompare(b.due||'9'));
     L.innerHTML=ps.length?ps.map(p=>{const late=p.status!=='Tamamlandı'&&p.due&&p.due<today();return `<div class="item ${p.status==='Tamamlandı'?'done':''}"><div class="grow"><b>${esc(p.product)} · ${esc(p.qty)} ${esc(p.unit)}</b><small>${late?'<span class="tag hot">Termin geçti</span>':''}<span class="tag">${esc(p.kind)}</span>${p.customer?esc(p.customer)+' · ':''}${p.due?'termin '+fmtD(p.due):''}</small><div class="btns" style="margin-top:8px"><select data-pst="${esc(p.id)}" aria-label="Durum" style="width:auto;padding:6px">${opt(ST,p.status)}</select></div></div><button class="del" data-del="prod/${esc(p.id)}" aria-label="Sil">×</button></div>`}).join(''):'<p class="empty">İş emri yok. Üretim, fason ve sevkiyat işlerini buradan Hakan\'a ver.</p>';
   }
-  if(tab==='Maliyet Listesi'&&L){L.innerHTML=enmHTML()}
+  if(tab==='Maliyet Listesi'&&L){if(!(ENM_ED&&L.contains(document.activeElement)))L.innerHTML=enmHTML()}
+  if(tab==='Ürün Listesi'&&L){if(!(ENU_ED&&L.contains(document.activeElement)))L.innerHTML=enuHTML()}
   if(tab==='Personel'&&L){
     L.innerHTML=D.staff.length?D.staff.map(p=>`<div class="item"><div class="av" style="background:#8a5cd1;width:34px;height:34px;font-size:14px">${esc((p.name||'?')[0])}</div><div class="grow"><b>${esc(p.name)}</b><small>${esc(p.title||'')} · ${esc(p.company)} · <span class="tag">${esc(p.status)}</span>${p.start?' '+fmtD(p.start)+"'den beri":''}</small></div><button class="del" data-del="staff/${esc(p.id)}" aria-label="Sil">×</button></div>`).join(''):'<p class="empty">Personel listesi boş. Ekip üyelerini ekle; Elif izin, deneme süresi ve belgeleri buna göre hazırlar.</p>';
   }
@@ -1238,8 +1239,16 @@ document.addEventListener('click',e=>{
 /* ---------- ENACORE ÜRÜN MALİYET LİSTESİ VE STOK DURUMU ---------- */
 function enmCalc(x){const birim=+x.birim||0,adet=+x.adet||0,sat=+x.sat||0,kar=sat?sat-birim:0;return {birim,adet,sat,toplam:birim*adet,kar,marj:sat?kar/sat*100:null,toplamKar:kar*adet}}
 function enmCtx(){return 'ENACORE ÜRÜN MALİYET LİSTESİ VE STOK (ürün | maliyet/şişe | stok | satış | marj):\n'+D.enm.slice(0,60).map(x=>{const c=enmCalc(x);return `- ${x.ad} | ${hTl(c.birim)} | ${hi(c.adet)} adet | ${c.sat?hTl(c.sat):'fiyat yok'} | ${c.marj==null?'—':'%'+hf(c.marj,1)}`}).join('\n')}
+let ENM_ED=null,ENU_ED=null;
+const edF=(k,l,v,txt)=>`<label>${l}<input data-ef="${k}" inputmode="${txt?'text':'decimal'}" value="${esc(v??'')}"></label>`;
+function enmEditHTML(x){
+  return `<h3 class="sec" style="margin-top:0">Ürünü düzenle</h3><div class="f hc-edit">${edF('ad','Ürün adı',x.ad,1)}
+  <div class="row">${edF('birim','Ürün maliyeti (₺ / şişe)',String(x.birim??'').replace('.',','))}${edF('adet','Stok (adet)',x.adet)}</div>
+  <div class="row">${edF('sat','Satış fiyatı (₺)',x.sat?String(x.sat).replace('.',','):'')}${edF('ml','Şişe (ml)',x.ml)}</div>
+  <div class="btns"><button type="button" class="btn" data-enm="save" data-id="${esc(x.id)}">Kaydet</button><button type="button" class="btn alt" data-enm="cancel">Vazgeç</button></div></div>`}
 function enmHTML(){
   const rows=D.enm;
+  if(ENM_ED){const x=rows.find(r=>r.id===ENM_ED);if(x)return enmEditHTML(x);ENM_ED=null}
   const T=rows.reduce((a,x)=>{const c=enmCalc(x);a.adet+=c.adet;a.mal+=c.toplam;a.kar+=c.toplamKar;return a},{adet:0,mal:0,kar:0});
   let h=`<h3 class="sec" style="margin-top:0">Enacore Ürün Maliyet Listesi ve Stok Durumu</h3>
   <p class="note">Ürünler "Hesaplama" sekmesindeki <b>Maliyet listesine ekle</b> düğmesiyle gelir. Stok adedini ve satış fiyatını buradan değiştirebilirsiniz; toplamlar kendiliğinden güncellenir.</p>`;
@@ -1252,23 +1261,67 @@ function enmHTML(){
   <td>${hTl(c.toplam,0)}</td><td class="${c.marj==null?'':c.marj>=0?'pos':'neg'}">${c.marj==null?'—':'%'+hf(c.marj,1)}</td>
   <td><input class="enm-in" data-enmf="sat" data-enmid="${esc(x.id)}" inputmode="decimal" value="${x.sat?esc(String(x.sat).replace('.',',')):''}" placeholder="—" aria-label="Satış fiyatı">${x.satOner?'<br><small>önerilen</small>':''}</td>
   <td class="${c.kar>=0?'pos':'neg'}">${c.sat?hTl(c.kar):'—'}</td><td class="${c.toplamKar>=0?'pos':'neg'}"><b>${c.sat?hTl(c.toplamKar,0):'—'}</b></td>
-  <td><button class="del" data-del="enmaliyet/${esc(x.id)}" aria-label="Sil">×</button></td></tr>`}).join('')}
+  <td style="white-space:nowrap"><button class="del" style="display:inline-block;width:30px" data-enm="edit" data-id="${esc(x.id)}" title="Düzenle" aria-label="Düzenle">✎</button><button class="del" style="display:inline-block;width:30px" data-del="enmaliyet/${esc(x.id)}" aria-label="Sil">×</button></td></tr>`}).join('')}
   <tr class="enm-tot"><td><b>TOPLAM</b></td><td></td><td><b>${hi(T.adet)}</b></td><td><b>${hTl(T.mal,0)}</b></td><td></td><td></td><td></td><td><b>${hTl(T.kar,0)}</b></td><td></td></tr></table></div>`;
   return h;
 }
+
+function enuEditHTML(x){
+  return `<h3 class="sec" style="margin-top:0">Ürünü düzenle</h3><div class="f hc-edit">${edF('ad','Ürün adı',x.ad,1)}
+  <div class="row">${edF('ml','Şişe (ml)',x.ml)}${edF('birim','Ürün maliyeti (₺ / şişe)',String(x.birim??'').replace('.',','))}${edF('sat','Satış fiyatı (₺)',x.sat?String(x.sat).replace('.',','):'')}</div>
+  ${edF('not','Not',x.not,1)}
+  <div class="btns"><button type="button" class="btn" data-enu="save" data-id="${esc(x.id)}">Kaydet</button><button type="button" class="btn alt" data-enu="cancel">Vazgeç</button></div></div>`}
+function enuHTML(){
+  const rows=D.enu;
+  if(ENU_ED){const x=rows.find(r=>r.id===ENU_ED);if(x)return enuEditHTML(x);ENU_ED=null}
+  let h=`<h3 class="sec" style="margin-top:0">Ürün Listesi</h3><p class="note">Hesaplama sekmesinde <b>Maliyet listesine ekle</b> dediğiniz her ürün buraya da gelir. <b>Hesapla</b> düğmesi ürünü formül bilgileriyle birlikte hesaplama aracında yeniden açar.</p>`;
+  if(!rows.length)return h+'<p class="empty">Liste boş. Hesaplama sekmesinde bir ürün hesaplayıp "Maliyet listesine ekle"ye basın.</p>';
+  h+=`<div class="sum">${hCard('Ürün sayısı',String(rows.length))}</div>
+  <div class="btns" style="margin:10px 0"><button type="button" class="btn alt" data-enu="csv">⬇ Excel (CSV)</button></div>
+  <div class="hc-tbl"><table class="enm"><tr><th>Ürün adı</th><th>Şişe</th><th>Formül</th><th>Nihai ürün</th><th>Maliyet / şişe</th><th>Satış fiyatı</th><th>Not</th><th></th></tr>
+  ${rows.map(x=>{const m=x.m||{};return `<tr><td><b>${esc(x.ad)}</b><br><small>${fmtD(ymd(new Date(x.at||Date.now())))}</small></td><td>${x.ml?esc(String(x.ml))+' ml':'—'}</td>
+  <td>${m.kg?esc(String(m.kg))+' kg · 1:'+esc(String(m.N||'')):'—'}</td><td>${x.litre?hf(x.litre,1)+' L<br><small>'+hi(x.sise||0)+' şişe</small>':'—'}</td>
+  <td>${hTl(+x.birim||0)}</td><td>${x.sat?hTl(+x.sat)+(x.satOner?'<br><small>önerilen</small>':''):'—'}</td><td>${esc(x.not||'')}</td>
+  <td style="white-space:nowrap"><button class="btn alt" style="padding:4px 9px;font-size:12px" data-enu="open" data-id="${esc(x.id)}" title="Hesaplama aracında aç">Hesapla</button><button class="del" style="display:inline-block;width:30px" data-enu="edit" data-id="${esc(x.id)}" title="Düzenle" aria-label="Düzenle">✎</button><button class="del" style="display:inline-block;width:30px" data-del="enurun/${esc(x.id)}" aria-label="Sil">×</button></td></tr>`}).join('')}</table></div>`;
+  return h;
+}
+const efVals=()=>{const o={};document.querySelectorAll('[data-ef]').forEach(i=>o[i.dataset.ef]=i.value.trim());return o};
 async function enmAdd(){
   const m=H.m,r=hCalcM();
   if(!String(m.ad||'').trim()){toast('operasyon','Önce ürün adını yazın.');return}
   if(!(r.sise>0)||!hn(m.fiyat)){toast('operasyon','Konsantre miktarı, fiyatı ve seyreltmeyi girin.');return}
   if(!db){toast('operasyon','Bağlantı yok, kaydedilemedi.');return}
   const satOner=!r.sat;const sat=r.sat||Math.round(r.oner*100)/100;
-  const ad=String(m.ad).trim(),ex=D.enm.find(x=>String(x.ad||'').trim().toLowerCase()===ad.toLowerCase());
+  const ad=String(m.ad).trim(),same=l=>l.find(x=>String(x.ad||'').trim().toLowerCase()===ad.toLowerCase());
+  const ex=same(D.enm),exu=same(D.enu);
   const o={ad,birim:Math.round(r.birim*100)/100,adet:r.sise,sat,satOner,ml:hn(m.ml),litre:Math.round(r.litre*10)/10,at:Date.now()};
-  if(ex&&!confirm('"'+ad+'" listede zaten var. Yeni hesapla güncellensin mi?\n(Tamam: güncelle · İptal: ayrı satır ekle)')){ }
-  else if(ex){try{await db.doc('enmaliyet/'+ex.id).set(o);toast('operasyon',ad+' listede güncellendi.');addLog('operasyon',ad+' maliyet listesinde güncellendi.')}catch(e){toast('operasyon','Kaydedilemedi: '+(e&&e.code||e.message||''))}return}
-  try{await db.collection('enmaliyet').doc(uid()).set(o);toast('operasyon',ad+' listeye eklendi'+(satOner?' (satış fiyatı hedef marjdan önerildi).':'.'));addLog('operasyon',ad+' maliyet listesine eklendi.')}catch(e){toast('operasyon','Kaydedilemedi: '+(e&&e.code||e.message||''))}
+  const u={ad,birim:o.birim,sat,satOner,ml:o.ml,litre:o.litre,sise:r.sise,m:{...m,ad},at:Date.now()};
+  let upd=false;
+  if(ex||exu)upd=confirm('"'+ad+'" listede zaten var. Yeni hesapla güncellensin mi?\n(Tamam: güncelle · İptal: ayrı satır ekle)');
+  try{
+    if(upd){
+      if(ex)await db.doc('enmaliyet/'+ex.id).set(o);else await db.collection('enmaliyet').doc(uid()).set(o);
+      if(exu)await db.doc('enurun/'+exu.id).set({...u,not:exu.not||''});else await db.collection('enurun').doc(uid()).set(u);
+    }else{await db.collection('enmaliyet').doc(uid()).set(o);await db.collection('enurun').doc(uid()).set(u)}
+    toast('operasyon',ad+(upd?' güncellendi.':' maliyet ve ürün listesine eklendi.')+(satOner?' (Satış fiyatı hedef marjdan önerildi.)':''));addLog('operasyon',ad+(upd?' listelerde güncellendi.':' maliyet ve ürün listesine eklendi.'));
+  }catch(e){toast('operasyon','Kaydedilemedi: '+(e&&e.code||e.message||''))}
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
+  const ee=e.target.closest('[data-enm]');
+  if(ee&&ee.dataset.enm==='edit'){ENM_ED=ee.dataset.id;const L=$('list');if(L)L.innerHTML=enmHTML();return}
+  if(ee&&ee.dataset.enm==='cancel'){ENM_ED=null;const L=$('list');if(L)L.innerHTML=enmHTML();return}
+  if(ee&&ee.dataset.enm==='save'){const v=efVals();if(!v.ad){toast('operasyon','Ürün adı boş olamaz.');return}
+    try{await db.doc('enmaliyet/'+ee.dataset.id).update({ad:v.ad,birim:hn(v.birim),adet:hn(v.adet),sat:hn(v.sat),satOner:false,ml:hn(v.ml)});ENM_ED=null;const L=$('list');if(L)L.innerHTML=enmHTML();toast('operasyon','Ürün güncellendi.')}catch(er){toast('operasyon','Kaydedilemedi.')}return}
+  const eu=e.target.closest('[data-enu]');
+  if(eu){const k=eu.dataset.enu,L=$('list');
+    if(k==='edit'){ENU_ED=eu.dataset.id;if(L)L.innerHTML=enuHTML();return}
+    if(k==='cancel'){ENU_ED=null;if(L)L.innerHTML=enuHTML();return}
+    if(k==='save'){const v=efVals();if(!v.ad){toast('operasyon','Ürün adı boş olamaz.');return}
+      try{await db.doc('enurun/'+eu.dataset.id).update({ad:v.ad,ml:hn(v.ml),birim:hn(v.birim),sat:hn(v.sat),satOner:false,not:v.not||'','m.ad':v.ad});ENU_ED=null;if(L)L.innerHTML=enuHTML();toast('operasyon','Ürün güncellendi.')}catch(er){toast('operasyon','Kaydedilemedi.')}return}
+    if(k==='open'){const x=D.enu.find(y=>y.id===eu.dataset.id);if(!x)return;H.m={...HDEF.m,...(x.m||{}),ad:x.ad};H.tab='maliyet';hSave();tab='Hesaplama';renderTabs();renderTab();return}
+    if(k==='csv'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',R=[['Ürün adı','Şişe ml','Konsantre kg','Seyreltme 1:?','Nihai litre','Şişe adedi','Maliyet / şişe','Satış fiyatı','Not'].map(q).join(';')];
+      D.enu.forEach(x=>{const m=x.m||{};R.push([x.ad,x.ml,m.kg,m.N,x.litre,x.sise,hf(+x.birim||0),x.sat?hf(+x.sat):'',x.not].map(q).join(';'))});
+      saveBlob(new Blob(['\ufeff'+R.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Enacore urun listesi '+today()+'.csv');return}}
   if(e.target.closest('[data-hact="add-list"]')){e.stopImmediatePropagation();enmAdd();return}
   if(e.target.closest('[data-enm="csv"]')){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=[['Ürün adı','Ürün maliyeti','Stok (adet)','Toplam maliyet','Kâr marjı %','Satış fiyatı','Adet karı','Toplam stok karı'].map(q).join(';')];
     D.enm.forEach(x=>{const c=enmCalc(x);L.push([x.ad,hf(c.birim),c.adet,hf(c.toplam),c.marj==null?'':hf(c.marj,1),c.sat?hf(c.sat):'',c.sat?hf(c.kar):'',c.sat?hf(c.toplamKar):''].map(q).join(';'))});
@@ -1767,6 +1820,7 @@ function subscribe(){
   on('staff',db.collection('staff'),a=>D.staff=a.sort((x,y)=>x.at-y.at));
   on('team',db.collection('team').orderBy('at','desc').limit(80),a=>D.team=a);
   on('bt',db.collection('bt'),a=>D.bt=a);
+  on('enu',db.collection('enurun'),a=>D.enu=a.sort((x,y)=>(y.at||0)-(x.at||0)));
   on('enm',db.collection('enmaliyet'),a=>D.enm=a.sort((x,y)=>(y.at||0)-(x.at||0)));
   Object.values(REC).forEach(r=>on(r.col,db.collection(r.col),a=>D[r.col]=a));
   on('prod',db.collection('prod'),a=>D.prod=a);
