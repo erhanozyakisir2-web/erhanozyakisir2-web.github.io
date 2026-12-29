@@ -40,6 +40,7 @@ pre,.scroll{overflow-x:auto}
 .hc-tbl{overflow-x:auto;margin:8px 0}.hc-tbl table{border-collapse:collapse;width:100%;font-size:13px}.hc-tbl th,.hc-tbl td{border-bottom:1px solid #0002;padding:6px 8px;text-align:left;white-space:nowrap}
 .hc-tbl table.enm{font-size:12.5px}.hc-tbl table.enm th,.hc-tbl table.enm td{vertical-align:middle;padding:6px 4px;white-space:normal}.hc-tbl table.enm th{line-height:1.2}.enm-in{width:64px;padding:5px 7px;border:1px solid #0003;border-radius:6px;font:inherit;background:#fff;color:#111}.enm-tot td{border-top:2px solid #0004;background:#0000000a}
 .ena-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}.ena-head img{height:38px;width:auto}.ena-head h3{margin:0!important}
+.tk-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:8px}.tk-bar .btn{white-space:nowrap}.tk-frame{width:100%;height:calc(100vh - 250px);min-height:560px;border:1px solid #0003;border-radius:10px;background:#fff}
 button.kpi{border:0;font-family:inherit;cursor:pointer;transition:background .15s}
 button.kpi:hover,button.kpi:focus-visible{background:#ffffff2e;outline:2px solid #ffffff55}
 .tfbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px}.tfbar button{border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit}
@@ -332,7 +333,7 @@ const STAFF={
   idle:['Sözleşme inceliyor','KVKK kontrolü','Marka dosyası'],
   docs:['Bayilik sözleşmesi taslağı','Fason üretim sözleşmesi taslağı','Tedarik / satış sözleşmesi taslağı','Gizlilik sözleşmesi (NDA)','KVKK aydınlatma metni','Mesafeli satış sözleşmesi','Ön bilgilendirme formu','İhtarname taslağı','Marka tescil kontrol listesi','İş sözleşmesi taslağı','Distribütörlük sözleşmesi taslağı'],
   sys:'Sen Selin, Carena Group\'un hukuk müşavirisin. Türk Ticaret Kanunu, Türk Borçlar Kanunu, KVKK, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve mesafeli satış mevzuatı, marka tescili (TÜRKPATENT), bayilik, distribütörlük ve fason üretim sözleşmeleri, ihracat ve AB ürün mevzuatının (ör. CLP, REACH) temellerini bilirsin. Riskleri açıkça söylersin. Hazırladığın her belge taslaktır; imzadan veya kullanımdan önce bir avukatın kontrol etmesi gerektiğini belgenin başında tek cümleyle belirtirsin.'},
- operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Hesaplama','Maliyet Listesi','Ürün Listesi','Belgeler','Sohbet','Raporlar'],
+ operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Hesaplama','Maliyet Listesi','Ürün Listesi','Teklif Oluştur','Belgeler','Sohbet','Raporlar'],
   idle:['Dolum hattını izliyor','Hammadde kontrolü','Üretim planı'],
   docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Hammadde ve ambalaj ihtiyaç listesi','Tedarikçi değerlendirme formu','Fason üretim teklif hesabı','Üretim maliyet analizi'],
   sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol) ve fason üretim siparişlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin. Sevkiyat ve depo Lojistik\'in (Serkan) işidir.'},
@@ -919,6 +920,7 @@ const opt=(arr,sel)=>arr.map(v=>`<option${v===sel?' selected':''}>${esc(v)}</opt
 const keep=id=>esc(DRAFT[id]||'');
 
 function renderTab(){
+  $('dWrap').classList.toggle('two',sideOn&&tab!=='Teklif Oluştur');
   const B=$('dBody');const k=cur;let h='';
   if(REC[tab]){
     h=recForm(tab);
@@ -955,6 +957,9 @@ function renderTab(){
     h=`<form class="f" id="btF"><label>Talep / sorun<input id="bTitle" data-keep required placeholder="Örn. B2B portalda sipariş e-postası gitmiyor" value="${keep('bTitle')}"></label>
     <div class="row"><label>Sistem<select id="bSys">${opt(['Web sitesi','B2B bayi portalı','Carena Yönetim','E-ticaret / pazaryeri','E-fatura','E-posta','Donanım','Ağ / internet','Güvenlik','Diğer'],'Web sitesi')}</select></label><label>Öncelik<select id="bPr">${opt(['yüksek','normal','düşük'],'normal')}</select></label></div>
     <label>Detay (isteğe bağlı)<textarea id="bNote" data-keep placeholder="Ne oluyor, ne zamandan beri, hata mesajı…">${keep('bNote')}</textarea></label><button class="btn">Talebi Burak'a ilet</button></form><div id="list"></div>`;
+  } else if(tab==='Teklif Oluştur'){
+    h=`<div class="tk-bar"><span>Teklifler sekmesindeki form birebir burada açılır, logo Enacore olarak gelir (üstten Carenaparts'a geçilebilir); müşteri listesi, teklif numaraları ve Finans kuralları aynıdır (kabul edilen teklif Finans'a satış olarak düşer, maliyet ve kâr Finans'a gitmez).</span><a class="btn alt" href="v2-teklif.html?logo=enacore" target="_blank" rel="noopener">Yeni sekmede aç</a></div>
+    <iframe class="tk-frame" src="v2-teklif.html?logo=enacore" title="Teklif oluştur" allow="clipboard-write; fullscreen"></iframe><p class="note">Kaydetmeden başka sekmeye geçerseniz form sıfırlanır.</p>`;
   } else if(tab==='Maliyet Listesi'||tab==='Ürün Listesi'){
     h=`<div id="list"></div>`;
   } else if(tab==='Hesaplama'){
