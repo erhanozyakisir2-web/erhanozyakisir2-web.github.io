@@ -154,6 +154,40 @@
   .kart-aksiyon { display: flex; gap: 4px; }
   .ikon-btn { border: none; background: transparent; font-size: 15px; color: #94A3B8; padding: 6px; border-radius: 8px; }
 
+
+  /* ---- görev listesi: yeni tema ---- */
+  .ozet-serit { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+  .ozet-rozet { display: inline-flex; align-items: baseline; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; color: #64748B; }
+  .ozet-rozet b { font-size: 18px; color: #0E1B2C; font-weight: 800; }
+  .ozet-rozet.kirmizi { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; } .ozet-rozet.kirmizi b { color: #B91C1C; }
+  .ozet-rozet.yesil { background: #ECFDF5; border-color: #A7F3D0; color: #0E7C66; } .ozet-rozet.yesil b { color: #0E7C66; }
+  .ara-kutu { width: 100%; box-sizing: border-box; border: 1px solid #E2E8F0; background: #fff; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; font-family: inherit; }
+  .ara-kutu:focus { outline: 2px solid #0E7C6644; border-color: #0E7C66; }
+  .grup { margin-bottom: 22px; }
+  .grup-baslik { display: flex; align-items: center; gap: 9px; width: 100%; border: none; background: transparent; padding: 4px 2px 9px; cursor: pointer; text-align: left; font-family: inherit; }
+  .grup-nokta { width: 10px; height: 10px; border-radius: 999px; flex: none; }
+  .grup-ad { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #334155; }
+  .grup-say { font-size: 12px; font-weight: 700; color: #64748B; background: #E2E8F0; border-radius: 999px; padding: 1px 9px; }
+  .grup-ok { margin-left: auto; color: #94A3B8; font-size: 12px; transition: transform .15s; }
+  .grup.kapali .grup-ok { transform: rotate(-90deg); }
+  .grup.kapali ul.liste { display: none; }
+  .grup-cizgi { flex: 1; height: 1px; background: #E2E8F0; }
+  .kart { border-left: 4px solid var(--p, #CBD5E1); padding: 12px 12px 12px 14px; }
+  .kart.gecikti { border-color: #E2E8F0; border-left: 4px solid #DC2626; background: #fff; }
+  .kart-baslik { font-size: 15px; line-height: 1.35; }
+  .kart-baslik.kisalt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kart-alt-liste { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .alt-chip { font-size: 12px; background: #F1F5F9; color: #334155; border-radius: 7px; padding: 3px 8px; font-weight: 500; }
+  .alt-daha { font-size: 12px; background: #fff; color: #0E7C66; border: 1px dashed #0E7C66; border-radius: 7px; padding: 2px 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .daha-btn { border: none; background: none; color: #0E7C66; font-size: 12.5px; font-weight: 700; padding: 3px 0 0; cursor: pointer; font-family: inherit; }
+  .kart-meta { margin-top: 9px; align-items: center; }
+  .etiket.tarih { background: #F8FAFC; }
+  .etiket.tarih.kirmizi { background: #FEF2F2; }
+  .etiket.tarih.yesil { background: #ECFDF5; }
+  .kart-aksiyon { align-self: flex-start; opacity: .75; }
+  .kart:hover .kart-aksiyon { opacity: 1; }
+  .kart-aksiyon .ikon-btn:hover { background: #F1F5F9; }
+
   .bos {
     text-align: center; padding: 56px 20px; background: #fff;
     border: 1px dashed #CBD5E1; border-radius: 16px;
@@ -451,6 +485,7 @@
         </div>
         <button class="yeni-btn sadece-masaustu" id="yeni-btn">+ Yeni görev</button>
       </div>
+      <input class="ara-kutu" id="gorev-ara" type="search" placeholder="Görevlerde ara…" aria-label="Görev ara" autocomplete="off">
       <div class="kat-satir" id="kat-satir"></div>
       <div id="gorev-alani"></div>
     </section>
@@ -701,6 +736,9 @@ let gorevler = [];
 let notlar = [];
 let filtre = "aktif";
 let katFiltre = "tumu";
+let aramaMetni = "";
+const kapaliGruplar = new Set(["tamamlanan"]);
+const acikGorevler = new Set();
 let sekme = "gorevler";
 let periyot = "haftalik";
 let duzenlenenId = null;
@@ -921,6 +959,7 @@ function gorunenListe() {
   if (filtre === "aktif") l = l.filter(g => !g.done);
   if (filtre === "tamamlanan") l = l.filter(g => g.done);
   if (katFiltre !== "tumu") l = l.filter(g => g.kategori === katFiltre);
+  if (aramaMetni) { const q = aramaMetni.toLocaleLowerCase("tr"); l = l.filter(g => ((g.baslik||"")+" "+(g.not||"")).toLocaleLowerCase("tr").includes(q)); }
   const sira = { yuksek: 0, orta: 1, dusuk: 2 };
   return [...l].sort((a,b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
@@ -931,52 +970,71 @@ function gorunenListe() {
   });
 }
 
-function gorevleriCiz() {
-  const alan = $("gorev-alani");
-  const liste = gorunenListe();
-  const bugun = bugunISO();
-
-  const aktifSayi = gorevler.filter(g=>!g.done).length;
-  const sayac = $("aktif-sayac");
-  if (aktifSayi > 0) { sayac.textContent = aktifSayi; sayac.classList.remove("gizli"); }
-  else sayac.classList.add("gizli");
-
-  if (liste.length === 0) {
-    alan.innerHTML = `
-      <div class="bos">
-        <div class="bos-ikon">◎</div>
-        <div class="bos-baslik">${gorevler.length === 0 ? "Henüz görev yok" : "Bu filtrede görev yok"}</div>
-        <div class="bos-alt">${gorevler.length === 0 ? "İlk görevinizi ekleyerek başlayın." : "Filtreyi değiştirin veya yeni görev ekleyin."}</div>
-        <button class="yeni-btn" style="margin-top:16px" data-eylem="yeni">+ Yeni görev</button>
-      </div>`;
-    return;
+function gunFarki(iso) {
+  const [y,m,g] = iso.split("-").map(Number), [y2,m2,g2] = bugunISO().split("-").map(Number);
+  return Math.round((Date.UTC(y,m-1,g) - Date.UTC(y2,m2-1,g2)) / 86400000);
+}
+function baslikAyir(b) {
+  b = String(b || "").trim();
+  const i = b.indexOf(":");
+  if (b.length > 60 && i > 8 && i < b.length - 3) {
+    const ek = b.slice(i+1).split(/[,;]\s*/).map(x => x.trim()).filter(Boolean);
+    if (ek.length >= 3) return { baslik: b.slice(0, i).trim(), ogeler: ek, uzun: false };
+    return { baslik: b.slice(0, i).trim(), ogeler: [], detay: b.slice(i+1).trim(), uzun: false };
   }
-
-  alan.innerHTML = `<ul class="liste">` + liste.map(g => {
-    const kat = kategoriBul(g.kategori);
-    const onc = oncelikBul(g.oncelik);
-    const gecikti = g.dueDate && !g.done && g.dueDate < bugun;
-    const bugunMu = g.dueDate === bugun && !g.done;
-    let tarihEtiket = "";
-    if (g.dueDate) {
-      const renk = gecikti ? "#DC2626" : bugunMu ? "#0E7C66" : "#64748B";
-      const kalin = (gecikti || bugunMu) ? "font-weight:700;" : "";
-      const onek = gecikti ? "Gecikti · " : bugunMu ? "Bugün · " : "";
-      tarihEtiket = `<span class="etiket" style="color:${renk};border-color:${renk}55;${kalin}">${onek}${tarihGoster(g.dueDate)}</span>`;
-    }
-    return `
-    <li class="kart ${g.done ? "tamam" : ""} ${gecikti ? "gecikti" : ""}">
+  return { baslik: b, ogeler: [], uzun: b.length > 90 };
+}
+const GRUP_TANIM = [
+  { id: "gecikti", ad: "Gecikenler", renk: "#DC2626" },
+  { id: "bugun", ad: "Bugün", renk: "#0E7C66" },
+  { id: "yarin", ad: "Yarın", renk: "#2563EB" },
+  { id: "hafta", ad: "Bu hafta", renk: "#7C3AED" },
+  { id: "sonra", ad: "Daha sonra", renk: "#64748B" },
+  { id: "tarihsiz", ad: "Tarihsiz", renk: "#94A3B8" },
+  { id: "tamamlanan", ad: "Tamamlananlar", renk: "#0E7C66" },
+];
+function grupBul(g) {
+  if (g.done) return "tamamlanan";
+  if (!g.dueDate) return "tarihsiz";
+  const f = gunFarki(g.dueDate);
+  return f < 0 ? "gecikti" : f === 0 ? "bugun" : f === 1 ? "yarin" : f <= 7 ? "hafta" : "sonra";
+}
+function kartHtml(g) {
+  const kat = kategoriBul(g.kategori);
+  const gecikti = g.dueDate && !g.done && g.dueDate < bugunISO();
+  const f = g.dueDate ? gunFarki(g.dueDate) : null;
+  const pRenk = { yuksek: "#DC2626", orta: "#F59E0B", dusuk: "#94A3B8" }[g.oncelik] || "#CBD5E1";
+  const ayr = baslikAyir(g.baslik);
+  const acik = acikGorevler.has(g.id);
+  let tarihEtiket = "";
+  if (g.dueDate) {
+    const metin = gecikti ? `${-f} gün gecikti · ${tarihGoster(g.dueDate)}` : f === 0 ? "Bugün" : f === 1 ? `Yarın · ${tarihGoster(g.dueDate)}` : tarihGoster(g.dueDate);
+    const sinif = gecikti ? "kirmizi" : (f === 0 && !g.done) ? "yesil" : "";
+    const renk = gecikti ? "#DC2626" : (f === 0 && !g.done) ? "#0E7C66" : "#64748B";
+    tarihEtiket = `<span class="etiket tarih ${sinif}" style="color:${renk};border-color:${renk}55;${gecikti||f===0?"font-weight:700;":""}">📅 ${metin}</span>`;
+  }
+  let alt = "";
+  if (ayr.ogeler.length) {
+    const goster = acik ? ayr.ogeler : ayr.ogeler.slice(0, 5);
+    const kalan = ayr.ogeler.length - 5;
+    alt = `<div class="kart-alt-liste">${goster.map(o => `<span class="alt-chip">${kacHtml(o)}</span>`).join("")}` +
+      (kalan > 0 ? `<button class="alt-daha" data-eylem="ac" data-id="${g.id}">${acik ? "Daha az göster" : "+" + kalan + " daha"}</button>` : "") + `</div>`;
+  } else if (ayr.detay) {
+    alt = `<div class="kart-not">${kacHtml(ayr.detay)}</div>`;
+  }
+  const kisa = ayr.uzun && !acik;
+  return `
+    <li class="kart ${g.done ? "tamam" : ""} ${gecikti ? "gecikti" : ""}" style="--p:${pRenk}">
       <button class="kutu ${g.done ? "isaretli" : ""}" data-eylem="toggle" data-id="${g.id}"
         aria-label="${g.done ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"}">${g.done ? "✓" : ""}</button>
       <div class="kart-govde">
-        <div class="kart-baslik ${g.done ? "ustu-cizili" : ""}">
-          ${g.oncelik === "yuksek" && !g.done ? '<span class="unlem" title="Yüksek öncelik">!</span>' : ""}${kacHtml(g.baslik)}
-        </div>
-        ${gecikti ? `<div class="gecikme-uyari" role="alert">⚠ Bu görev gecikti — son tarih ${tarihGoster(g.dueDate)} idi.</div>` : ""}
+        <div class="kart-baslik ${g.done ? "ustu-cizili" : ""} ${kisa ? "kisalt" : ""}">${kacHtml(ayr.baslik)}</div>
+        ${ayr.uzun ? `<button class="daha-btn" data-eylem="ac" data-id="${g.id}">${acik ? "Daha az" : "Devamını göster"}</button>` : ""}
+        ${alt}
         ${g.not ? `<div class="kart-not">${kacHtml(g.not)}</div>` : ""}
         <div class="kart-meta">
-          <span class="etiket" style="color:${kat.renk};border-color:${kat.renk}55">${kat.ad}</span>
-          <span class="etiket" style="color:${onc.renk};border-color:${onc.renk}55">${onc.ad}</span>
+          <span class="etiket" style="color:${kat.renk};border-color:${kat.renk}55">${kacHtml(kat.ad)}</span>
+          ${g.oncelik === "yuksek" && !g.done ? '<span class="etiket" style="color:#DC2626;border-color:#DC262655">Yüksek öncelik</span>' : ""}
           ${tarihEtiket}
         </div>
       </div>
@@ -986,7 +1044,52 @@ function gorevleriCiz() {
         <button class="ikon-btn" data-eylem="sil" data-id="${g.id}" aria-label="Sil">🗑</button>
       </div>
     </li>`;
-  }).join("") + `</ul>`;
+}
+
+function gorevleriCiz() {
+  const alan = $("gorev-alani");
+  const liste = gorunenListe();
+
+  const aktifSayi = gorevler.filter(g=>!g.done).length;
+  const sayac = $("aktif-sayac");
+  if (aktifSayi > 0) { sayac.textContent = aktifSayi; sayac.classList.remove("gizli"); }
+  else sayac.classList.add("gizli");
+
+  if (liste.length === 0) {
+    const aramali = !!aramaMetni;
+    alan.innerHTML = `
+      <div class="bos">
+        <div class="bos-ikon">◎</div>
+        <div class="bos-baslik">${gorevler.length === 0 ? "Henüz görev yok" : aramali ? "Aramaya uygun görev yok" : "Bu filtrede görev yok"}</div>
+        <div class="bos-alt">${gorevler.length === 0 ? "İlk görevinizi ekleyerek başlayın." : "Filtreyi değiştirin veya yeni görev ekleyin."}</div>
+        <button class="yeni-btn" style="margin-top:16px" data-eylem="yeni">+ Yeni görev</button>
+      </div>`;
+    return;
+  }
+
+  const gruplar = {};
+  for (const g of liste) (gruplar[grupBul(g)] = gruplar[grupBul(g)] || []).push(g);
+  if (gruplar.tamamlanan) gruplar.tamamlanan.sort((a,b) => (b.completedAt||0) - (a.completedAt||0));
+  const say = (id) => (gruplar[id] || []).length;
+  const aktifler = gorevler.filter(g => !g.done);
+  const ozet = `<div class="ozet-serit">
+    <span class="ozet-rozet"><b>${aktifler.length}</b>açık görev</span>
+    ${aktifler.filter(g=>g.dueDate && g.dueDate < bugunISO()).length ? `<span class="ozet-rozet kirmizi"><b>${aktifler.filter(g=>g.dueDate && g.dueDate < bugunISO()).length}</b>geciken</span>` : ""}
+    ${aktifler.filter(g=>g.dueDate === bugunISO()).length ? `<span class="ozet-rozet yesil"><b>${aktifler.filter(g=>g.dueDate === bugunISO()).length}</b>bugün</span>` : ""}
+  </div>`;
+
+  alan.innerHTML = ozet + GRUP_TANIM.filter(t => say(t.id)).map(t => {
+    const kapali = kapaliGruplar.has(t.id) && !aramaMetni && filtre !== "tamamlanan";
+    return `<section class="grup ${kapali ? "kapali" : ""}">
+      <button class="grup-baslik" data-eylem="grup" data-grup="${t.id}" aria-expanded="${!kapali}">
+        <span class="grup-nokta" style="background:${t.renk}"></span>
+        <span class="grup-ad" style="${t.id==="gecikti"?"color:#B91C1C":""}">${t.ad}</span>
+        <span class="grup-say">${say(t.id)}</span>
+        <span class="grup-cizgi"></span><span class="grup-ok">▼</span>
+      </button>
+      <ul class="liste">${gruplar[t.id].map(kartHtml).join("")}</ul>
+    </section>`;
+  }).join("");
 }
 
 function eylemIsle(e) {
@@ -999,8 +1102,11 @@ function eylemIsle(e) {
   else if (eylem === "yeni") formAc(null);
   else if (eylem === "ics") icsIndir(id);
   else if (eylem === "gun-yeni") formAc(null, seciliGun);
+  else if (eylem === "ac") { acikGorevler.has(id) ? acikGorevler.delete(id) : acikGorevler.add(id); gorevleriCiz(); }
+  else if (eylem === "grup") { const gr = btn.dataset.grup; kapaliGruplar.has(gr) ? kapaliGruplar.delete(gr) : kapaliGruplar.add(gr); gorevleriCiz(); }
 }
 $("gorev-alani").addEventListener("click", eylemIsle);
+$("gorev-ara").addEventListener("input", (e) => { aramaMetni = e.target.value.trim(); gorevleriCiz(); });
 $("takvim-gun-detay").addEventListener("click", eylemIsle);
 
 /* ---------- çizim: kategori çipleri ---------- */
