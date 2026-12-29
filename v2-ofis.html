@@ -1017,7 +1017,7 @@ function renderList(){
   }
   if(tab==='Raporlar'&&L){
     const rs=D.reports.filter(r=>r.dept===k);
-    L.innerHTML=rs.length?rs.map(r=>repHTML(r)).join(''):`<p class="empty">${esc(STAFF[k].n)} henüz rapor yazmadı.</p>`;
+    L.innerHTML=(rs.length>1?`<div class="btns" style="margin-bottom:10px"><button class="btn alt" data-dl="doc-all" data-id="${esc(k)}">⬇ Tüm raporları indir (Word)</button></div>`:'')+(rs.length?rs.map(r=>repHTML(r)).join(''):`<p class="empty">${esc(STAFF[k].n)} henüz rapor yazmadı.</p>`);
     hydrateArt(L);
     if(openRep){const el=L.querySelector(`[data-rid="${CSS.escape(openRep)}"]`);if(el){el.open=true;el.scrollIntoView({block:'start'});markRead(openRep)}openRep=null}
   }
@@ -1043,8 +1043,44 @@ function repHTML(r){
   <div class="md">${md(r.body||'')}</div>
   ${src.length?`<div class="src"><h4>Kaynaklar</h4>${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`:''}
   ${r.actions?.length?`<button class="btn alt" data-acts="${esc(r.id)}" style="margin-top:8px">Aksiyonları görevlere ekle</button>`:''}
-  <div class="btns" style="margin-top:10px"><button class="btn alt" data-say-rep="${esc(r.id)}">🔊 Dinle</button><button class="btn alt" data-copy="${esc(r.id)}">Kopyala</button><button class="btn alt" data-del="reports/${esc(r.id)}">Sil</button></div></details>`;
+  <div class="btns" style="margin-top:10px"><button class="btn alt" data-say-rep="${esc(r.id)}">🔊 Dinle</button><button class="btn alt" data-copy="${esc(r.id)}">Kopyala</button><button class="btn alt" data-dl="doc" data-id="${esc(r.id)}">⬇ Word</button><button class="btn alt" data-dl="pdf" data-id="${esc(r.id)}">⬇ PDF</button>${r.svg?`<button class="btn alt" data-dl="svg" data-id="${esc(r.id)}">⬇ Görsel (SVG)</button>`:''}<button class="btn alt" data-del="reports/${esc(r.id)}">Sil</button></div></details>`;
 }
+/* ---------- İNDİR ---------- */
+const fnSafe=t=>(String(t||'rapor').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,70)||'rapor');
+function cleanSvg(x){return window.DOMPurify?DOMPurify.sanitize(x,{USE_PROFILES:{svg:true,svgFilters:true},FORBID_TAGS:['style','foreignObject','a','image','use'],FORBID_ATTR:['href','xlink:href']}):''}
+function repBlock(r){
+  const src=(r.sources||[]).filter(x=>/^https:\/\//.test(x.url||''));
+  const S=STAFF[r.dept]||{};
+  return `<h1>${esc(r.title)}</h1><p class="meta">${esc((S.n?S.n+' · '+(S.r||''):'')+' · '+fmtT(r.at))}</p>
+  ${r.palette?`<p>${r.palette.filter(c=>/^#[0-9a-f]{3,8}$/i.test(c)).map(c=>`<span style="display:inline-block;width:46px;height:30px;background:${c};border:1px solid #ccc;margin-right:4px"></span>`).join('')}<br><small>${esc(r.palette.join('  '))}</small></p>`:''}
+  ${r.svg&&window.DOMPurify?`<div style="max-width:520px">${cleanSvg(r.svg)}</div>`:''}
+  ${md(r.body||'')}
+  ${src.length?`<h2>Kaynaklar</h2><ul>${src.map(x=>`<li>${esc(x.title||x.url)} — ${esc(x.url)}</li>`).join('')}</ul>`:''}`;
+}
+function docWrap(title,inner){
+  return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+  body{font:12pt/1.5 Calibri,Arial,sans-serif;color:#1a1a1a;max-width:760px;margin:24px auto;padding:0 16px}
+  h1{font-size:20pt;margin:0 0 4px;color:#14305a}h2,h3{color:#14305a;margin:16px 0 4px}h4{margin:12px 0 2px}
+  .meta{color:#666;font-size:10pt;margin:0 0 14px}p{margin:6px 0}ul{margin:4px 0 8px 22px}svg{max-width:100%;height:auto}
+  .pg{page-break-after:always;margin-bottom:30px}@media print{body{margin:0}}</style></head><body>${inner}</body></html>`;
+}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function dlReport(kind,id){
+  if(kind==='doc-all'){
+    const rs=D.reports.filter(r=>r.dept===id);if(!rs.length)return;const S=STAFF[id]||{n:id};
+    saveBlob(new Blob(['\ufeff'+docWrap(S.n+' · Raporlar',rs.map(r=>`<div class="pg">${repBlock(r)}</div>`).join(''))],{type:'application/msword'}),fnSafe('Carena '+S.n+' raporlar '+today())+'.doc');return}
+  const r=D.reports.find(x=>x.id===id);if(!r)return;
+  const name=fnSafe(r.title);
+  if(kind==='doc')saveBlob(new Blob(['\ufeff'+docWrap(r.title,repBlock(r))],{type:'application/msword'}),name+'.doc');
+  else if(kind==='svg'){const c=cleanSvg(r.svg||'');if(!c){toast(r.dept,'Görsel hazırlanamadı.');return}saveBlob(new Blob([c.includes('xmlns')?c:c.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'}),name+'.svg')}
+  else if(kind==='pdf'){
+    const w=window.open('','_blank');
+    if(!w){toast(r.dept,'Tarayıcı yeni pencereyi engelledi. Adres çubuğundan izin verip tekrar dene.');return}
+    w.document.open();w.document.write(docWrap(r.title,repBlock(r))+'<script>addEventListener("load",function(){setTimeout(function(){print()},400)})<\/script>');w.document.close();
+    toast(r.dept,'Açılan pencerede "PDF olarak kaydet" seç.');
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;e.preventDefault();dlReport(b.dataset.dl,b.dataset.id)});
 function hydrateArt(root){
   root.querySelectorAll('[data-svg]').forEach(el=>{const r=D.reports.find(x=>x.id===el.dataset.svg);if(!r?.svg)return;
     if(!window.DOMPurify){el.textContent='Taslak görüntülenemedi.';return}
