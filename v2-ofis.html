@@ -38,6 +38,7 @@ pre,.scroll{overflow-x:auto}
 .hc-seg{display:flex;gap:4px;background:#0000000d;border-radius:10px;padding:4px;margin-bottom:12px}.hc-seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:7px;font:600 13px inherit;font-family:inherit;cursor:pointer;color:inherit;opacity:.7}.hc-seg button.on{background:#fff;opacity:1;box-shadow:0 1px 3px #0002;color:#111}
 .hc-out{margin:14px 0}.hc-row{border:1px solid #0002;border-radius:10px;padding:10px;margin-bottom:8px}.hc-row.best{border-color:#12b886;box-shadow:inset 3px 0 0 #12b886}.hc-line{font-size:13px;margin-top:6px;opacity:.85}
 .hc-tbl{overflow-x:auto;margin:8px 0}.hc-tbl table{border-collapse:collapse;width:100%;font-size:13px}.hc-tbl th,.hc-tbl td{border-bottom:1px solid #0002;padding:6px 8px;text-align:left;white-space:nowrap}
+.hc-tbl table.enm{font-size:12.5px}.hc-tbl table.enm th,.hc-tbl table.enm td{vertical-align:middle;padding:6px 4px;white-space:normal}.hc-tbl table.enm th{line-height:1.2}.enm-in{width:64px;padding:5px 7px;border:1px solid #0003;border-radius:6px;font:inherit;background:#fff;color:#111}.enm-tot td{border-top:2px solid #0004;background:#0000000a}
 button.kpi{border:0;font-family:inherit;cursor:pointer;transition:background .15s}
 button.kpi:hover,button.kpi:focus-visible{background:#ffffff2e;outline:2px solid #ffffff55}
 .tfbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px}.tfbar button{border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit}
@@ -330,7 +331,7 @@ const STAFF={
   idle:['Sözleşme inceliyor','KVKK kontrolü','Marka dosyası'],
   docs:['Bayilik sözleşmesi taslağı','Fason üretim sözleşmesi taslağı','Tedarik / satış sözleşmesi taslağı','Gizlilik sözleşmesi (NDA)','KVKK aydınlatma metni','Mesafeli satış sözleşmesi','Ön bilgilendirme formu','İhtarname taslağı','Marka tescil kontrol listesi','İş sözleşmesi taslağı','Distribütörlük sözleşmesi taslağı'],
   sys:'Sen Selin, Carena Group\'un hukuk müşavirisin. Türk Ticaret Kanunu, Türk Borçlar Kanunu, KVKK, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve mesafeli satış mevzuatı, marka tescili (TÜRKPATENT), bayilik, distribütörlük ve fason üretim sözleşmeleri, ihracat ve AB ürün mevzuatının (ör. CLP, REACH) temellerini bilirsin. Riskleri açıkça söylersin. Hazırladığın her belge taslaktır; imzadan veya kullanımdan önce bir avukatın kontrol etmesi gerektiğini belgenin başında tek cümleyle belirtirsin.'},
- operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Hesaplama','Belgeler','Sohbet','Raporlar'],
+ operasyon:{n:'Hakan',r:'Operasyon & Üretim Müdürü',room:'Operasyon · Üretim',c:'#d9480f',h:'#3a3a3a',tabs:['Pano','Üretim','Hesaplama','Maliyet Listesi','Belgeler','Sohbet','Raporlar'],
   idle:['Dolum hattını izliyor','Hammadde kontrolü','Üretim planı'],
   docs:['Üretim planı','Standart çalışma talimatı (SOP)','Kalite kontrol formu','Hammadde ve ambalaj ihtiyaç listesi','Tedarikçi değerlendirme formu','Fason üretim teklif hesabı','Üretim maliyet analizi'],
   sys:'Sen Hakan, Carena Group\'un operasyon ve üretim müdürüsün. Enacore\'un oto bakım ürünleri üretimini (hammadde, formül, karışım, dolum, etiketleme, kalite kontrol) ve fason üretim siparişlerini yönetirsin. Kapasite, termin ve maliyet konusunda gerçekçisin. Sevkiyat ve depo Lojistik\'in (Serkan) işidir.'},
@@ -344,7 +345,7 @@ const KEREM=STAFF.sosyal;
 
 const STYLE='Erhan Bey\'e hitap et. Türkçe, net, kısa ve uygulanabilir yaz; gereksiz giriş yapma. Başlık ve madde kullanabilirsin (## başlık, - madde, **kalın**). Rakam uydurma; veri yoksa açıkça söyle.';
 
-const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],prod:[],team:[],quotes:[],debts:[],queue:[],mails:[],approvals:[]};
+const D={tasks:[],fin:[],staff:[],ideas:[],reports:[],log:[],chats:{},config:{},bt:[],enm:[],prod:[],team:[],quotes:[],debts:[],queue:[],mails:[],approvals:[]};
 let db=null,sample=null,webOK=false,cur=null,tab=null,ready=false;
 const busy={};const DRAFT={};
 
@@ -768,7 +769,7 @@ function ctxBase(k){
   if(k==='muhasebe')return `CARİ HESAPLAR (müşteri adı | kalan alacak):\n${cariSummary()}\n\nBU AYIN ÖZETİ:\n${finSummary()}\n\nSON KAYITLAR (tarih|tür|tutar|para|şirket|kategori|açıklama):\n${D.fin.slice(0,60).map(f=>[f.date,f.type,f.amount,f.cur,f.company,f.cat,f.desc].join('|')).join('\n')||'Kayıt yok.'}`;
   if(k==='ik')return `PERSONEL:\n${D.staff.map(p=>`- ${p.name} | ${p.title} | ${p.company} | başlangıç ${fmtD(p.start)} | ${p.status}`).join('\n')||'Kayıtlı personel yok.'}`;
   if(k==='bt')return `BT TALEPLERİ:\n${D.bt.slice(0,40).map(t=>`- ${t.title} | ${t.sys} | ${t.priority} | ${t.status}`).join('\n')||'Talep yok.'}`;
-  if(k==='operasyon')return `ÜRETİM / İŞ EMİRLERİ:\n${D.prod.slice(0,40).map(p=>`- ${p.product} | ${p.qty} ${p.unit} | ${p.kind}${p.customer?' ('+p.customer+')':''} | termin ${fmtD(p.due)} | ${p.status}`).join('\n')||'Kayıtlı iş emri yok.'}`;
+  if(k==='operasyon')return `ÜRETİM / İŞ EMİRLERİ:\n${D.prod.slice(0,40).map(p=>`- ${p.product} | ${p.qty} ${p.unit} | ${p.kind}${p.customer?' ('+p.customer+')':''} | termin ${fmtD(p.due)} | ${p.status}`).join('\n')||'Kayıtlı iş emri yok.'}${D.enm.length?'\n\n'+enmCtx():''}`;
   if(k==='satis')return `ŞİRKETLERİN SON 30 GÜN SATIŞ/GELİR KAYITLARI:\n${D.fin.filter(f=>f.type==='gelir').slice(0,30).map(f=>[f.date,f.amount,f.cur,f.company,f.cat].join('|')).join('\n')||'yok'}\n\nAR-GE FİKİRLERİ:\n${D.ideas.slice(0,10).map(i=>'- '+i.title+' ('+i.status+')').join('\n')||'yok'}`;
   {const e=recOf(k);if(e){const [t,r]=e;return `${t.toLocaleUpperCase('tr-TR')} LİSTESİ:\n${(D[r.col]||[]).slice(0,40).map(x=>'- '+r.fields.map(f=>x[f.k]).filter(Boolean).join(' | ')+' | durum: '+x.status).join('\n')||'Kayıt yok.'}`}}
   if(k==='arge')return `MEVCUT FİKİRLER:\n${D.ideas.slice(0,30).map(i=>`- ${i.title} (${i.status})`).join('\n')||'yok'}`;
@@ -953,6 +954,8 @@ function renderTab(){
     h=`<form class="f" id="btF"><label>Talep / sorun<input id="bTitle" data-keep required placeholder="Örn. B2B portalda sipariş e-postası gitmiyor" value="${keep('bTitle')}"></label>
     <div class="row"><label>Sistem<select id="bSys">${opt(['Web sitesi','B2B bayi portalı','Carena Yönetim','E-ticaret / pazaryeri','E-fatura','E-posta','Donanım','Ağ / internet','Güvenlik','Diğer'],'Web sitesi')}</select></label><label>Öncelik<select id="bPr">${opt(['yüksek','normal','düşük'],'normal')}</select></label></div>
     <label>Detay (isteğe bağlı)<textarea id="bNote" data-keep placeholder="Ne oluyor, ne zamandan beri, hata mesajı…">${keep('bNote')}</textarea></label><button class="btn">Talebi Burak'a ilet</button></form><div id="list"></div>`;
+  } else if(tab==='Maliyet Listesi'){
+    h=`<div id="list"></div>`;
   } else if(tab==='Hesaplama'){
     h=`<div id="hcWrap"></div>`;
   } else if(tab==='Üretim'){
@@ -1013,6 +1016,7 @@ function renderList(){
     const ST=['Planlandı','Üretimde','Kalite kontrol','Sevke hazır','Tamamlandı'];const ps=[...D.prod].sort((a,b)=>(a.status==='Tamamlandı')-(b.status==='Tamamlandı')||(a.due||'9').localeCompare(b.due||'9'));
     L.innerHTML=ps.length?ps.map(p=>{const late=p.status!=='Tamamlandı'&&p.due&&p.due<today();return `<div class="item ${p.status==='Tamamlandı'?'done':''}"><div class="grow"><b>${esc(p.product)} · ${esc(p.qty)} ${esc(p.unit)}</b><small>${late?'<span class="tag hot">Termin geçti</span>':''}<span class="tag">${esc(p.kind)}</span>${p.customer?esc(p.customer)+' · ':''}${p.due?'termin '+fmtD(p.due):''}</small><div class="btns" style="margin-top:8px"><select data-pst="${esc(p.id)}" aria-label="Durum" style="width:auto;padding:6px">${opt(ST,p.status)}</select></div></div><button class="del" data-del="prod/${esc(p.id)}" aria-label="Sil">×</button></div>`}).join(''):'<p class="empty">İş emri yok. Üretim, fason ve sevkiyat işlerini buradan Hakan\'a ver.</p>';
   }
+  if(tab==='Maliyet Listesi'&&L){L.innerHTML=enmHTML()}
   if(tab==='Personel'&&L){
     L.innerHTML=D.staff.length?D.staff.map(p=>`<div class="item"><div class="av" style="background:#8a5cd1;width:34px;height:34px;font-size:14px">${esc((p.name||'?')[0])}</div><div class="grow"><b>${esc(p.name)}</b><small>${esc(p.title||'')} · ${esc(p.company)} · <span class="tag">${esc(p.status)}</span>${p.start?' '+fmtD(p.start)+"'den beri":''}</small></div><button class="del" data-del="staff/${esc(p.id)}" aria-label="Sil">×</button></div>`).join(''):'<p class="empty">Personel listesi boş. Ekip üyelerini ekle; Elif izin, deneme süresi ve belgeleri buna göre hazırlar.</p>';
   }
@@ -1138,7 +1142,7 @@ function hesapHTML(){
     <div class="row">${hIn('m','koli','Koli payı','0')}${hIn('m','iscilik','İşçilik / enerji','0')}${hIn('m','diger','Diğer','0')}</div>
     ${hIn('m','marj','Hedef kâr marjı (%) · önerilen fiyat için','30')}</div>
     <div id="hcOut" class="hc-out"></div>
-    <div class="btns"><button type="button" class="btn alt" data-hact="save-m">Hakan'ın raporlarına kaydet</button><button type="button" class="btn alt" data-hact="reset-m">Temizle</button></div>`;
+    <div class="btns"><button type="button" class="btn" data-hact="add-list">＋ Maliyet listesine ekle</button><button type="button" class="btn alt" data-hact="save-m">Hakan'ın raporlarına kaydet</button><button type="button" class="btn alt" data-hact="reset-m">Temizle</button></div>`;
   }else if(H.tab==='karsi'){
     h+=`<p class="note">Tedarikçi tekliflerini yan yana koyun. Aynı ürün adı yazılan satırlar karşılaştırılır; ₺/litre en düşük olan işaretlenir.</p>
     <div class="btns" style="margin-bottom:10px"><button type="button" class="btn" data-hact="add-row">+ Satır ekle</button><button type="button" class="btn alt" data-hact="demo">Detavex / Wolfpar tablosunu yükle</button><button type="button" class="btn alt" data-hact="csv">⬇ Excel (CSV)</button><button type="button" class="btn alt" data-hact="clear-rows">Tümünü sil</button></div>
@@ -1230,6 +1234,48 @@ document.addEventListener('click',e=>{
   else if(a==='reset-c'){if(confirm('Kapasite formu temizlensin mi?')){H.c={...HDEF.c};hSave();hesapRender()}}
   else if(a==='save-m')hSaveReport('m');else if(a==='save-c')hSaveReport('c');
 });
+
+/* ---------- ENACORE ÜRÜN MALİYET LİSTESİ VE STOK DURUMU ---------- */
+function enmCalc(x){const birim=+x.birim||0,adet=+x.adet||0,sat=+x.sat||0,kar=sat?sat-birim:0;return {birim,adet,sat,toplam:birim*adet,kar,marj:sat?kar/sat*100:null,toplamKar:kar*adet}}
+function enmCtx(){return 'ENACORE ÜRÜN MALİYET LİSTESİ VE STOK (ürün | maliyet/şişe | stok | satış | marj):\n'+D.enm.slice(0,60).map(x=>{const c=enmCalc(x);return `- ${x.ad} | ${hTl(c.birim)} | ${hi(c.adet)} adet | ${c.sat?hTl(c.sat):'fiyat yok'} | ${c.marj==null?'—':'%'+hf(c.marj,1)}`}).join('\n')}
+function enmHTML(){
+  const rows=D.enm;
+  const T=rows.reduce((a,x)=>{const c=enmCalc(x);a.adet+=c.adet;a.mal+=c.toplam;a.kar+=c.toplamKar;return a},{adet:0,mal:0,kar:0});
+  let h=`<h3 class="sec" style="margin-top:0">Enacore Ürün Maliyet Listesi ve Stok Durumu</h3>
+  <p class="note">Ürünler "Hesaplama" sekmesindeki <b>Maliyet listesine ekle</b> düğmesiyle gelir. Stok adedini ve satış fiyatını buradan değiştirebilirsiniz; toplamlar kendiliğinden güncellenir.</p>`;
+  if(!rows.length)return h+'<p class="empty">Liste boş. Hesaplama sekmesinde bir ürünün maliyetini hesaplayıp "Maliyet listesine ekle"ye basın.</p>';
+  h+=`<div class="sum">${hCard('Ürün sayısı',String(rows.length))}${hCard('Toplam stok',hi(T.adet)+' adet')}${hCard('Stok maliyeti',hTl(T.mal,0))}${hCard('Toplam stok karı',hTl(T.kar,0),T.kar>=0?'pos':'neg')}</div>
+  <div class="btns" style="margin:10px 0"><button type="button" class="btn alt" data-enm="csv">⬇ Excel (CSV)</button></div>
+  <div class="hc-tbl"><table class="enm"><tr><th>Ürün adı</th><th>Ürün maliyeti</th><th>Stok (adet)</th><th>Toplam maliyet</th><th>Kâr marjı</th><th>Satış fiyatı</th><th>Adet karı</th><th>Toplam stok karı</th><th></th></tr>
+  ${rows.map(x=>{const c=enmCalc(x);return `<tr><td><b>${esc(x.ad)}</b>${x.ml?`<br><small>${esc(x.ml)} ml</small>`:''}</td><td>${hTl(c.birim)}</td>
+  <td><input class="enm-in" data-enmf="adet" data-enmid="${esc(x.id)}" inputmode="decimal" value="${esc(String(x.adet??''))}" aria-label="Stok adedi"></td>
+  <td>${hTl(c.toplam,0)}</td><td class="${c.marj==null?'':c.marj>=0?'pos':'neg'}">${c.marj==null?'—':'%'+hf(c.marj,1)}</td>
+  <td><input class="enm-in" data-enmf="sat" data-enmid="${esc(x.id)}" inputmode="decimal" value="${x.sat?esc(String(x.sat).replace('.',',')):''}" placeholder="—" aria-label="Satış fiyatı">${x.satOner?'<br><small>önerilen</small>':''}</td>
+  <td class="${c.kar>=0?'pos':'neg'}">${c.sat?hTl(c.kar):'—'}</td><td class="${c.toplamKar>=0?'pos':'neg'}"><b>${c.sat?hTl(c.toplamKar,0):'—'}</b></td>
+  <td><button class="del" data-del="enmaliyet/${esc(x.id)}" aria-label="Sil">×</button></td></tr>`}).join('')}
+  <tr class="enm-tot"><td><b>TOPLAM</b></td><td></td><td><b>${hi(T.adet)}</b></td><td><b>${hTl(T.mal,0)}</b></td><td></td><td></td><td></td><td><b>${hTl(T.kar,0)}</b></td><td></td></tr></table></div>`;
+  return h;
+}
+async function enmAdd(){
+  const m=H.m,r=hCalcM();
+  if(!String(m.ad||'').trim()){toast('operasyon','Önce ürün adını yazın.');return}
+  if(!(r.sise>0)||!hn(m.fiyat)){toast('operasyon','Konsantre miktarı, fiyatı ve seyreltmeyi girin.');return}
+  if(!db){toast('operasyon','Bağlantı yok, kaydedilemedi.');return}
+  const satOner=!r.sat;const sat=r.sat||Math.round(r.oner*100)/100;
+  const ad=String(m.ad).trim(),ex=D.enm.find(x=>String(x.ad||'').trim().toLowerCase()===ad.toLowerCase());
+  const o={ad,birim:Math.round(r.birim*100)/100,adet:r.sise,sat,satOner,ml:hn(m.ml),litre:Math.round(r.litre*10)/10,at:Date.now()};
+  if(ex&&!confirm('"'+ad+'" listede zaten var. Yeni hesapla güncellensin mi?\n(Tamam: güncelle · İptal: ayrı satır ekle)')){ }
+  else if(ex){try{await db.doc('enmaliyet/'+ex.id).set(o);toast('operasyon',ad+' listede güncellendi.');addLog('operasyon',ad+' maliyet listesinde güncellendi.')}catch(e){toast('operasyon','Kaydedilemedi: '+(e&&e.code||e.message||''))}return}
+  try{await db.collection('enmaliyet').doc(uid()).set(o);toast('operasyon',ad+' listeye eklendi'+(satOner?' (satış fiyatı hedef marjdan önerildi).':'.'));addLog('operasyon',ad+' maliyet listesine eklendi.')}catch(e){toast('operasyon','Kaydedilemedi: '+(e&&e.code||e.message||''))}
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-hact="add-list"]')){e.stopImmediatePropagation();enmAdd();return}
+  if(e.target.closest('[data-enm="csv"]')){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=[['Ürün adı','Ürün maliyeti','Stok (adet)','Toplam maliyet','Kâr marjı %','Satış fiyatı','Adet karı','Toplam stok karı'].map(q).join(';')];
+    D.enm.forEach(x=>{const c=enmCalc(x);L.push([x.ad,hf(c.birim),c.adet,hf(c.toplam),c.marj==null?'':hf(c.marj,1),c.sat?hf(c.sat):'',c.sat?hf(c.kar):'',c.sat?hf(c.toplamKar):''].map(q).join(';'))});
+    saveBlob(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Enacore maliyet ve stok '+today()+'.csv')}
+},true);
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.enmf||!db)return;
+  const v=hn(t.value);try{await db.doc('enmaliyet/'+t.dataset.enmid).update(t.dataset.enmf==='sat'?{sat:v,satOner:false}:{adet:v})}catch(er){toast('operasyon','Kaydedilemedi.')}});
 function hydrateArt(root){
   root.querySelectorAll('[data-svg]').forEach(el=>{const r=D.reports.find(x=>x.id===el.dataset.svg);if(!r?.svg)return;
     if(!window.DOMPurify){el.textContent='Taslak görüntülenemedi.';return}
@@ -1721,6 +1767,7 @@ function subscribe(){
   on('staff',db.collection('staff'),a=>D.staff=a.sort((x,y)=>x.at-y.at));
   on('team',db.collection('team').orderBy('at','desc').limit(80),a=>D.team=a);
   on('bt',db.collection('bt'),a=>D.bt=a);
+  on('enm',db.collection('enmaliyet'),a=>D.enm=a.sort((x,y)=>(y.at||0)-(x.at||0)));
   Object.values(REC).forEach(r=>on(r.col,db.collection(r.col),a=>D[r.col]=a));
   on('prod',db.collection('prod'),a=>D.prod=a);
   on('ideas',db.collection('ideas').orderBy('at','desc').limit(200),a=>D.ideas=a);
