@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carena yedek aç</title>
+<style>body{font:16px/1.5 system-ui,Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#1f2328}h1{font-size:22px}label{display:block;margin:14px 0 4px;font-weight:600}input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit}button{margin-top:16px;padding:10px 18px;border:0;border-radius:8px;background:#0e7c66;color:#fff;font:600 15px inherit;cursor:pointer}#o{margin-top:16px;padding:12px;border-radius:8px;background:#f3f4f6;white-space:pre-wrap}.n{color:#666;font-size:14px}</style></head><body>
+<h1>Carena yedeğini aç</h1>
+<p class="n">Bu sayfa her şeyi bilgisayarınızda yapar; dosya ve parola hiçbir yere gönderilmez.</p>
+<label>Yedek dosyası (carena-yedek-....json.gz.enc)</label><input type="file" id="f">
+<label>Yedek parolası</label><input type="password" id="p" autocomplete="off">
+<button id="b">Aç ve indir</button><div id="o"></div>
+<script>
+async function yedekAc(buf,pass){
+  const u=new Uint8Array(buf),dec=new TextDecoder();
+  if(dec.decode(u.slice(0,8))!=='Salted__')throw new Error('Bu dosya şifreli yedek biçiminde değil.');
+  const salt=u.slice(8,16),data=u.slice(16),enc=new TextEncoder();
+  const km=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:10000,hash:'SHA-256'},km,384));
+  const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']);
+  let gz;try{gz=await crypto.subtle.decrypt({name:'AES-CBC',iv:bits.slice(32,48)},key,data)}catch(e){throw new Error('Parola yanlış ya da dosya bozuk.')}
+  const ds=new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip')));
+  return await ds.text();
+}
+if(typeof document!=='undefined')document.getElementById('b').onclick=async()=>{
+  const o=document.getElementById('o'),f=document.getElementById('f').files[0],p=document.getElementById('p').value;
+  if(!f||!p){o.textContent='Dosya ve parola gerekli.';return}
+  o.textContent='Çözülüyor…';
+  try{const t=await yedekAc(await f.arrayBuffer(),p),j=JSON.parse(t),d=j.veri||{};
+    const say=v=>v&&typeof v==='object'?Object.keys(v).length:0;
+    o.textContent='Alındı: '+j.alindi+'\nFinans kaydı: '+say(d.tx)+'\nGörev: '+say(d.gorevler)+'\nTeklif: '+say(d.teklif&&d.teklif.quotes)+'\nBorç: '+say(d.borc&&d.borc.debts)+'\n\nJSON dosyası indiriliyor…';
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=f.name.replace(/\.enc$/,'').replace(/\.gz$/,'');a.click();
+  }catch(e){o.textContent='Hata: '+e.message}};
+if(typeof module!=='undefined')module.exports={yedekAc};
+</script></body></html>

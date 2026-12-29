@@ -114,6 +114,16 @@
     font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; justify-self:end; align-self:center;
   }
   .del:hover{background:#F8DADA;}
+
+  .pk-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+  .pk{background:#fff;width:100%;max-width:560px;max-height:85vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column;overflow:hidden}
+  @media(min-width:700px){.pk-bg{align-items:center}.pk{border-radius:14px}}
+  .pk h3{margin:0;padding:14px 16px 6px;font-size:16px}
+  .pk input.pk-q{margin:6px 16px;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .pk-l{overflow:auto;padding:4px 8px 10px;flex:1}
+  .pk-i{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:10px 8px;font:inherit;cursor:pointer}
+  .pk-i:hover{background:#FFF6EB}.pk-i small{color:#777;display:block}.pk-i b{white-space:nowrap}
+  .pk-x{padding:10px 16px;text-align:right;border-top:1px solid #eee}
   .add-item{
     width:100%; border:1.5px dashed var(--orange); background:#FFF7EE; color:var(--orange-d);
     border-radius:10px; padding:10px; font-weight:800; font-size:13px; letter-spacing:.03em;
@@ -581,6 +591,7 @@
       <h2 data-i18n="secItems">Ürünler</h2>
       <div id="items"></div>
       <button type="button" class="add-item" id="btnAdd">+ <span data-i18n="addItem">Ürün Ekle</span></button>
+      <button type="button" class="add-item" id="btnPick" style="margin-top:6px">📦 Ürün Listesi'nden seç</button>
       <p class="hint" data-i18n="costHint">Alış fiyatı yalnızca size görünür; belgeye ve PDF'e asla yansımaz.</p>
     </div>
 
@@ -616,6 +627,8 @@
         <label data-i18n="filterCari">Cariye Göre Filtrele</label>
         <select id="qFilter"></select>
       </div>
+      <select id="qStat" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit"><option value="">Tüm durumlar</option><option value="pending">⏳ Bekleyen</option><option value="followup">📨 Takip gereken (3+ gün)</option><option value="accepted">✓ Kabul edilen</option><option value="rejected">✕ Reddedilen</option></select>
+      <div id="qStatSum" style="font-size:13px;color:#555;margin-bottom:8px"></div>
       <input id="qSearch" type="search" placeholder="🔎 Müşteri veya teklif no ara">
       <div class="qlist" id="qList"></div>
       <div class="backup-row">
@@ -960,6 +973,41 @@ function renderItemsEditor(){
     updateRowCalc();
     box.appendChild(row);
   });
+}
+
+
+/* ---------- Ürün Listesi'nden seç (Ofis: users/<uid>/ofis/enurun) ---------- */
+async function openPicker(){
+  if(!fbUser){toast("Giriş gerekli");return}
+  let urun={},stok={};
+  try{
+    const b=firebase.database().ref("users/"+fbUser.uid+"/ofis");
+    const [a,c]=await Promise.all([b.child("enurun").get(),b.child("enmaliyet").get()]);urun=a.val()||{};stok=c.val()||{};
+  }catch(e){toast("Ürün listesi okunamadı");return}
+  const stokAd={};Object.values(stok).forEach(m=>{if(m&&m.ad)stokAd[String(m.ad).trim().toLowerCase()]=m});
+  const list=Object.entries(urun).map(([id,u])=>({id,...u})).filter(u=>u.ad).sort((a,b)=>String(a.ad).localeCompare(String(b.ad),"tr"));
+  if(!list.length){toast("Ürün Listesi boş (Ofis → Operasyon & Üretim → Ürün Listesi)");return}
+  const cu=state.currency||"TRY";let kur=1;
+  if(cu!=="TRY"){kur=await getKur(cu);if(!(kur>0)){toast("Kur alınamadı; ürün fiyatı TL olarak eklenir, elle düzeltin");kur=1}}
+  const bg=document.createElement("div");bg.className="pk-bg";
+  bg.innerHTML='<div class="pk"><h3>Ürün Listesi\'nden seç</h3><input class="pk-q" placeholder="Ürün ara…"><div class="pk-l"></div><div class="pk-x"><button type="button" class="add-item" style="width:auto;padding:8px 16px">Kapat</button></div></div>';
+  document.body.appendChild(bg);
+  const L=bg.querySelector(".pk-l"),Q=bg.querySelector(".pk-q"),close=()=>bg.remove();
+  const fmt=n=>(+n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const draw=()=>{const q=Q.value.trim().toLowerCase();L.innerHTML="";
+    list.filter(u=>!q||String(u.ad).toLowerCase().includes(q)).forEach(u=>{
+      const m=stokAd[String(u.ad).trim().toLowerCase()],st=m&&m.adet!=null?(+m.adet):null;
+      const bt=document.createElement("button");bt.type="button";bt.className="pk-i";
+      bt.innerHTML='<span>'+esc(u.ad)+'<small>'+(st!=null?'Stok: '+st+' adet':'Stok kaydı yok')+(u.ml?' · '+esc(u.ml)+' ml':'')+'</small></span><b>'+fmt(u.sat)+' ₺</b>';
+      bt.onclick=()=>{
+        const price=Math.round((+u.sat||0)/kur*100)/100,cost=Math.round((+u.birim||0)/kur*100)/100;
+        const row={qty:1,unit:T().unitDefault,brand:"Enacore",desc:u.ad,price,cost,note:""};
+        const last=state.items[state.items.length-1];
+        if(last&&!last.desc&&!(+last.price))state.items[state.items.length-1]=row;else state.items.push(row);
+        renderItemsEditor();renderPreview();toast(u.ad+" eklendi");
+      };L.appendChild(bt)});
+    if(!L.children.length)L.innerHTML='<p style="padding:14px;color:#777">Sonuç yok</p>'};
+  Q.oninput=draw;draw();bg.querySelector(".pk-x button").onclick=close;bg.onclick=e=>{if(e.target===bg)close()};
 }
 
 /* ---------- preview ---------- */
@@ -1319,6 +1367,7 @@ function setupSavedDrawer(){
   $("btnOpenSaved").addEventListener("click",openSaved);
   $("btnNewTop").addEventListener("click",()=>$("btnNewQuote").click());
   $("qSearch").addEventListener("input",renderQuoteList);
+  $("qStat").addEventListener("change",renderQuoteList);
   $("btnNewQuote").addEventListener("click",closeSaved);
 }
 function renderQuoteList(){
@@ -1336,6 +1385,12 @@ function renderQuoteList(){
   const term = (($("qSearch")||{}).value||"").trim().toLowerCase();
   if(term) shown = shown.filter(q => ((q.name||"")+" "+(q.no||"")).toLowerCase().includes(term));
   shown = [...shown].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")) || String(b.no||"").localeCompare(String(a.no||"")));
+  const qAge=q=>{const x=+q.ts||Date.parse((q.date||"")+"T00:00:00")||Date.now();return Math.max(0,Math.floor((Date.now()-x)/864e5))};
+  const isP=q=>!q.status||q.status==="pending";
+  {const nA=quotes.filter(q=>q.status==="accepted").length,nR=quotes.filter(q=>q.status==="rejected").length,nP=quotes.filter(isP).length,nF=quotes.filter(q=>isP(q)&&qAge(q)>=3).length;
+   const ss=$("qStatSum");if(ss)ss.innerHTML="Bekleyen <b>"+nP+"</b> · Kabul <b>"+nA+"</b> · Red <b>"+nR+"</b> · Dönüşüm <b>"+((nA+nR)?Math.round(nA/(nA+nR)*100)+"%":"—")+"</b>"+(nF?" · <span style='color:#c0392b'>"+nF+" takip gerekli</span>":"");}
+  const sf=($("qStat")||{}).value||"";
+  if(sf==="followup")shown=shown.filter(q=>isP(q)&&qAge(q)>=3);else if(sf==="pending")shown=shown.filter(isP);else if(sf)shown=shown.filter(q=>q.status===sf);
   const qc=$("qCount"); if(qc) qc.textContent=quotes.length;
 
   box.innerHTML = "";
@@ -1356,7 +1411,7 @@ function renderQuoteList(){
     div.innerHTML = `
       <div class="qmain">
         <div class="qname">${esc(q.name || q.no || "—")}</div>
-        <div class="qsub">${esc(q.no||"")} · ${esc(fmtDate(q.date))} · ${n} ${esc(t.items)} · <span class="badge ${st}">${esc(stLabel)}</span></div>
+        <div class="qsub">${esc(q.no||"")} · ${esc(fmtDate(q.date))} · ${n} ${esc(t.items)} · <span class="badge ${st}">${esc(stLabel)}</span>${isP(q)?` · <span style="color:${qAge(q)>=7?"#c0392b":qAge(q)>=3?"#d9822b":"#777"}">${qAge(q)} gündür bekliyor</span>`:""}</div>
       </div>
       <div class="qsum">${esc(money)}</div>
       <button type="button" class="btn-sm" data-act="load">${esc(t.load)}</button>
@@ -1578,10 +1633,44 @@ async function syncSale(q){
     await ref.remove(); toast("Finans'taki satış kaydı kaldırıldı");
   }
 }
+
+/* ---------- Stok hareketi: kabul edilen teklif Ofis stoğundan düşer (kar/maliyet Finans'a gitmez) ---------- */
+async function applyStock(q){
+  if(!fbUser) return;
+  const O=firebase.database().ref("users/"+fbUser.uid+"/ofis"),ar=O.child("stok/applied/"+q.id);
+  if(q.status==="accepted"){
+    const c=await ar.transaction(v=>v?undefined:{at:Date.now(),no:q.no||"",lines:[]});
+    if(!c.committed) return;
+    const stok=(await O.child("enmaliyet").get()).val()||{},by={};
+    Object.entries(stok).forEach(([k,m])=>{if(m&&m.ad)by[String(m.ad).trim().toLowerCase()]=k});
+    const lines=[],miss=[],neg=[];
+    for(const it of (q.items||[])){
+      const qty=+it.qty||0,nm=String(it.desc||"").trim().toLowerCase();
+      if(!nm||qty<=0) continue;
+      const key=by[nm];if(!key){miss.push(it.desc);continue}
+      const r=await O.child("enmaliyet/"+key+"/adet").transaction(v=>(+v||0)-qty);
+      lines.push({key,qty,ad:stok[key].ad});
+      if(r.snapshot.val()<0) neg.push(stok[key].ad);
+    }
+    await ar.set({at:Date.now(),no:q.no||"",lines});
+    if(lines.length) toast("Stok güncellendi: "+lines.map(l=>l.ad+" −"+l.qty).join(", "));
+    if(neg.length) toast("Dikkat: stok eksiye düştü → "+neg.join(", "));
+    if(miss.length&&!lines.length) toast("Stok listesinde eşleşen ürün yok, stok düşülmedi");
+  }else{
+    const ex=(await ar.get()).val();if(!ex) return;
+    const c=await ar.transaction(v=>v?null:undefined);if(!c.committed) return;
+    for(const l of (ex.lines||[])){
+      const cur=await O.child("enmaliyet/"+l.key).get();if(!cur.exists()) continue;
+      await O.child("enmaliyet/"+l.key+"/adet").transaction(v=>(+v||0)+l.qty);
+    }
+    if((ex.lines||[]).length) toast("Teklif kabulden çıktı; stok geri eklendi");
+  }
+}
 async function setStatus(q, st){
   q.status=(q.status===st)?"pending":st;
   await dbSet("quotes", quotes);
   try{ await syncSale(q); }catch(e){ toast("Finans kaydı oluşturulamadı"); }
+  try{ await applyStock(q); }catch(e){ toast("Stok güncellenemedi"); }
   renderDashboard(); renderQuoteList();
 }
 
@@ -1845,6 +1934,7 @@ function init(){
   ["f_no","f_date","f_valid","f_name","f_addr","f_taxno","f_taxoff","f_contact","f_pay","f_vatmode","f_vatrate","f_notes"]
     .forEach(id => $(id).addEventListener("input", renderPreview));
 
+  $("btnPick").addEventListener("click", ()=>openPicker().catch(()=>toast("Ürün listesi açılamadı")));
   $("btnAdd").addEventListener("click", ()=>{
     state.items.push({qty:1, unit:T().unitDefault, brand:"", desc:"", price:0, cost:0, note:""});
     renderItemsEditor(); renderPreview();
