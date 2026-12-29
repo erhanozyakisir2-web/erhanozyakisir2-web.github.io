@@ -35,6 +35,9 @@ pre,.scroll{overflow-x:auto}
 .kpis{display:flex;gap:8px;flex-wrap:wrap}
 .kpi{background:#ffffff14;border-radius:8px;padding:5px 10px;font-size:13px;color:#cfd9e2}
 .kpi b{color:#fff;font:600 15px Sora;margin-inline-end:4px}
+button.kpi{border:0;font-family:inherit;cursor:pointer;transition:background .15s}
+button.kpi:hover,button.kpi:focus-visible{background:#ffffff2e;outline:2px solid #ffffff55}
+.tfbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px}.tfbar button{border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit}
 </style>
 <header class="top">
   <div class="brand"><img src="" id="hdrLogo" alt="Carena Group" style="height:30px;width:auto;display:block"><div><h1>Carena Ofis</h1><p>Carena Group Otomotiv Tekstil Tasarım San. ve Tic. Ltd. Şti.</p></div></div>
@@ -784,7 +787,7 @@ async function ask(k,task,opts={}){
 function renderHome(){
   const mo=today().slice(0,7);const tr=D.fin.filter(f=>(f.date||'').startsWith(mo)&&f.cur==='TRY');
   const g=tr.filter(f=>f.type==='gelir').reduce((a,f)=>a+(+f.amount||0),0),c=tr.filter(f=>f.type==='gider').reduce((a,f)=>a+(+f.amount||0),0);
-  $('kpis').innerHTML=[[D.tasks.filter(t=>!t.done).length,'açık görev'],[overdue().length,'geciken'],[money(g-c),'bu ay net (₺)'],[D.reports.filter(r=>!r.read).length,'yeni rapor'],[D.ideas.filter(i=>i.status==='Yeni').length,'yeni fikir']].map(([v,l])=>`<span class="kpi"><b>${esc(v)}</b>${l}</span>`).join('');
+  $('kpis').innerHTML=[[D.tasks.filter(t=>!t.done).length,'açık görev','open'],[overdue().length,'geciken','late'],[money(g-c),'bu ay net (₺)','net'],[D.reports.filter(r=>!r.read).length,'yeni rapor','rep'],[D.ideas.filter(i=>i.status==='Yeni').length,'yeni fikir','idea']].map(([v,l,k])=>`<button type="button" class="kpi" data-kpi="${k}" title="Aç"><b>${esc(v)}</b>${l}</button>`).join('');
   $('chips').innerHTML=ORDER.map(k=>{const S=STAFF[k],u=unread(k);return `<button class="chip" data-d="${k}"><div class="av" style="background:${S.c}">${esc(S.n[0])}</div><div><b>${esc(S.room)}</b><small>${esc(k==='toplanti'||k==='ceo'?S.r:S.n+' · '+S.r)}</small></div>${u?`<span class="cnt">${u}</span>`:''}</button>`}).join('');
   const reps=D.reports.slice(0,8);
   $('homeReps').innerHTML=reps.length?reps.map(r=>`<button class="rep" data-r="${esc(r.id)}"><span class="mini" style="background:${STAFF[r.dept]?.c||'#999'}"></span><span><b>${esc(r.title)}${r.read?'':'<span class="new">Yeni</span>'}${r.source==='gece'?'<span class="night">Gece vardiyası</span>':''}</b><small>${esc(STAFF[r.dept]?.n||'')} · ${fmtT(r.at)}</small></span></button>`).join(''):'<p class="empty">Henüz rapor yok. Bir odaya girip bir birimden iş iste; raporlar burada birikir.</p>';
@@ -796,6 +799,12 @@ function renderHome(){
   renderStickies();renderBubbles();
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const f=floorOf(b.dataset.d);if(f&&VIEW!==f)showView(f);openDept(b.dataset.d);$('map').scrollIntoView({block:'start',behavior:'smooth'})});
+$('kpis').addEventListener('click',e=>{const b=e.target.closest('[data-kpi]');if(!b)return;const k=b.dataset.kpi;
+  if(k==='open'||k==='late'){TFn=k;openDept('asistan','Görevler')}
+  else if(k==='net')openDept('muhasebe','Kayıtlar');
+  else if(k==='idea')openDept('arge','Fikir Panosu');
+  else if(k==='rep'){const u=D.reports.filter(r=>!r.read);if(u.length===1)openDept(u[0].dept,'Raporlar',u[0].id);else $('homeReps').scrollIntoView({block:'center',behavior:'smooth'})}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-tfclear]')){TF=null;if(cur==='asistan'&&tab==='Görevler')renderTab()}});
 $('homeReps').addEventListener('click',e=>{const b=e.target.closest('.rep');if(!b)return;const r=D.reports.find(x=>x.id===b.dataset.r);if(r)openDept(r.dept,'Raporlar',r.id)});
 
 /* ---------- PANOLAR (dashboard) ---------- */
@@ -886,10 +895,10 @@ function recPano(dept){const e=recOf(dept);if(!e)return '';const [t,r]=e,a=D[r.c
   return h+`<p class="note">Kayıt eklemek ve durum güncellemek için <b>${esc(t)}</b> sekmesini kullan.</p>`}
 
 /* ---------- DRAWER ---------- */
-let openRep=null;
+let openRep=null,TF=null,TFn=null;
 let sideOn=false;
 function openDept(k,t,repId){
-  cur=k;const S=STAFF[k];sideOn=matchMedia('(min-width:1000px)').matches&&S.tabs.includes('Sohbet');tab=t||S.tabs[0];if(sideOn&&tab==='Sohbet')tab=S.tabs[0];openRep=repId||null;
+  TF=TFn;TFn=null;cur=k;const S=STAFF[k];sideOn=matchMedia('(min-width:1000px)').matches&&S.tabs.includes('Sohbet');tab=t||S.tabs[0];if(sideOn&&tab==='Sohbet')tab=S.tabs[0];openRep=repId||null;
   $('dWrap').classList.toggle('two',sideOn);renderSide();
   $('dAv').style.background=S.c;$('dAv').textContent=S.n[0];$('dName').textContent=k==='toplanti'||k==='ceo'?S.room:S.n;$('dRole').textContent=k==='toplanti'||k==='ceo'?S.r:S.r+' · '+S.room;
   document.querySelectorAll('.room').forEach(g=>g.classList.toggle('sel',g.dataset.d===k));
@@ -981,8 +990,9 @@ function renderList(){
   if(tab==='Pano'&&L){L.innerHTML=renderPano(k)||recPano(k)}
   if(REC[tab]&&L){L.innerHTML=recList(tab)}
   if(tab==='Görevler'&&L){
-    const ts=[...D.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,120);
-    L.innerHTML=ts.length?ts.map(t=>{const late=!t.done&&t.due&&t.due<today(),tod=!t.done&&t.due===today();return `<div class="item ${t.done?'done':''}"><input type="checkbox" class="chk" data-done="${esc(t.id)}" ${t.done?'checked':''} aria-label="Tamamlandı"><div class="grow"><b>${esc(t.title)}</b><small>${late?'<span class="tag hot">Gecikti</span>':tod?'<span class="tag flag">Bugün</span>':''}<span class="tag">${esc(who(t.owner||'asistan').n)}</span><span class="tag">${esc(t.company||'')}</span>${t.priority==='yüksek'?'<span class="tag hot">Yüksek</span>':''}${t.due?fmtD(t.due):''}${t.time?' '+esc(t.time):''}</small></div><button class="del" data-del="tasks/${esc(t.id)}" aria-label="Sil">×</button></div>`}).join(''):'<p class="empty">Görev yok. Yukarıdan ilk görevi ver; Defne takip edip hatırlatır.</p>';
+    const ts=[...D.tasks].filter(t=>TF==='late'?(!t.done&&t.due&&t.due<today()):TF==='open'?!t.done:true).sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,120);
+    const tfb=TF?`<div class="tfbar"><span>Filtre: <b>${TF==='late'?'Gecikenler':'Açık görevler'}</b></span><button type="button" data-tfclear>Tümünü göster ✕</button></div>`:'';
+    L.innerHTML=tfb+(ts.length?ts.map(t=>{const late=!t.done&&t.due&&t.due<today(),tod=!t.done&&t.due===today();return `<div class="item ${t.done?'done':''}"><input type="checkbox" class="chk" data-done="${esc(t.id)}" ${t.done?'checked':''} aria-label="Tamamlandı"><div class="grow"><b>${esc(t.title)}</b><small>${late?'<span class="tag hot">Gecikti</span>':tod?'<span class="tag flag">Bugün</span>':''}<span class="tag">${esc(who(t.owner||'asistan').n)}</span><span class="tag">${esc(t.company||'')}</span>${t.priority==='yüksek'?'<span class="tag hot">Yüksek</span>':''}${t.due?fmtD(t.due):''}${t.time?' '+esc(t.time):''}</small></div><button class="del" data-del="tasks/${esc(t.id)}" aria-label="Sil">×</button></div>`}).join(''):(TF?'<p class="empty">Bu filtrede görev yok.</p>':'<p class="empty">Görev yok. Yukarıdan ilk görevi ver; Defne takip edip hatırlatır.</p>'));
   }
   if(tab==='Kayıtlar'&&L){
     const mo=today().slice(0,7);const rows={};D.fin.filter(f=>(f.date||'').startsWith(mo)).forEach(f=>{rows[f.cur]=rows[f.cur]||{g:0,c:0};rows[f.cur][f.type==='gelir'?'g':'c']+=+f.amount||0});
