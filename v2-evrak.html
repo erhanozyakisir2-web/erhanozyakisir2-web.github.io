@@ -26,7 +26,7 @@ firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDom
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COMP=['Carena Group','Carenaparts','Enacore','OtoBakımEvi','Belçika','Şahsi'];
 const CATS=['Şirket belgesi','Sözleşme','Ruhsat / İzin','Sertifika (CE, ISO…)','MSDS / Test raporu','Vergi / SGK','Sigorta','Araç','Diğer'];
-let base=null,UR=null,Dm={},fComp='',fCat='',q='',edit=null;
+let base=null,UR=null,Dm={},fComp=(new URLSearchParams(location.search).get('sirket')||''),fCat='',q='',edit=null;
 const arr=o=>Object.entries(o||{}).map(([id,v])=>({...v,id})).filter(v=>v&&v.baslik);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const left=x=>{if(!x.bitis)return null;return Math.round((Date.parse(x.bitis+'T00:00:00')-Date.parse(today()+'T00:00:00'))/864e5)};

@@ -71,7 +71,9 @@ button.kpi:hover,button.kpi:focus-visible{background:#ffffff2e;outline:2px solid
 .room .hl{fill:none;stroke:var(--acc);stroke-width:0;transition:stroke-width .15s}
 .room:hover .hl,.room:focus .hl,.room.sel .hl{stroke-width:5}
 .room:focus,.floor:focus{outline:none}
-.floor{cursor:pointer}
+.floor,.belb{cursor:pointer}
+.belb .fhl{fill:none;stroke:#ffd34d;stroke-width:0;transition:stroke-width .15s}.belb:hover .fhl,.belb:focus .fhl{stroke-width:4}.belb:focus{outline:none}
+@keyframes wv{0%,100%{transform:skewY(0)}50%{transform:skewY(-4deg)}}.flg{transform-box:fill-box;transform-origin:left center;animation:wv 2.6s ease-in-out infinite}
 .floor .fhl{fill:none;stroke:var(--acc);stroke-width:0;transition:stroke-width .15s}
 .floor:hover .fhl,.floor:focus .fhl{stroke-width:4}
 .floor:hover .plq rect.pb,.floor:focus .plq rect.pb{stroke:var(--acc);stroke-width:2}
@@ -141,7 +143,7 @@ button.kpi:hover,button.kpi:focus-visible{background:#ffffff2e;outline:2px solid
 <div class="hq">
 <section class="stage" aria-label="Carena Group binası">
   <div class="nav"><div class="crumb" id="crumb"></div><div class="lift" id="lift" aria-label="Asansör"></div></div>
-  <svg id="map" viewBox="130 -300 1070 1160" role="img" aria-label="Carena Group binası"></svg>
+  <svg id="map" viewBox="-100 -270 1300 1130" role="img" aria-label="Carena Group binası"></svg>
   <div class="hint" id="hint">Bir kata dokun, kuşbakışı planını aç</div>
 </section>
 <aside class="team" aria-label="Ekip">
@@ -431,20 +433,36 @@ const DEFS=`<defs>
 
 function buildBuilding(){
   const TX=420,TW=360,GY=790;let s=DEFS;
-  s+=`<rect y="-300" width="1200" height="1160" fill="url(#sky)"/>`;
-  const r=rng(7);let st='';for(let i=0;i<110;i++)st+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*720-300).toFixed(0)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff"/>`;
+  s+=`<rect x="-300" y="-300" width="1500" height="1160" fill="url(#sky)"/>`;
+  const r=rng(7);let st='';for(let i=0;i<110;i++)st+=`<circle cx="${(r()*1500-300).toFixed(0)}" cy="${(r()*720-300).toFixed(0)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff"/>`;
   s+=`<g id="stars" opacity="0">${st}</g><circle id="sun" cx="1060" cy="110" r="26" fill="#ffd34d"/>`;
   s+=`<g id="clouds" fill="#fff" opacity=".85"><ellipse cx="180" cy="120" rx="70" ry="16"/><ellipse cx="230" cy="108" rx="40" ry="14"/><ellipse cx="880" cy="80" rx="80" ry="15"/><ellipse cx="930" cy="70" rx="40" ry="12"/></g>`;
   // far city
-  let city='M0 600',cl='';const r2=rng(3);for(let x=0;x<=1200;x+=24){const h=540+Math.floor(r2()*50);city+=` L${x} ${h} L${x+20} ${h}`;for(let k=0;k<3;k++)if(r2()>.5)cl+=`<rect x="${x+3+k*6}" y="${h+6+Math.floor(r2()*30)}" width="3" height="3" fill="#ffd98a"/>`}
+  let city='M-300 600',cl='';const r2=rng(3);for(let x=-300;x<=1200;x+=24){const h=540+Math.floor(r2()*50);city+=` L${x} ${h} L${x+20} ${h}`;for(let k=0;k<3;k++)if(r2()>.5)cl+=`<rect x="${x+3+k*6}" y="${h+6+Math.floor(r2()*30)}" width="3" height="3" fill="#ffd98a"/>`}
   s+=`<path id="city" d="${city} L1200 600 Z" fill="#9fb5c6"/><g id="citylit" opacity="0">${cl}</g>`;
-  s+=`<rect id="sea" x="0" y="598" width="1200" height="110" fill="#4a8db3"/><path d="M60 600q40-22 90-3 30-12 60 2z M260 600q30-14 70-1z M980 600q40-18 80 0z" fill="#6d8aa0" id="isl"/>
+  s+=`<rect id="sea" x="-300" y="598" width="1500" height="110" fill="#4a8db3"/><path d="M60 600q40-22 90-3 30-12 60 2z M260 600q30-14 70-1z M980 600q40-18 80 0z" fill="#6d8aa0" id="isl"/>
   <g stroke="#fff" stroke-opacity=".35" stroke-width="2"><line x1="120" y1="640" x2="170" y2="640"/><line x1="900" y1="660" x2="960" y2="660"/><line x1="300" y1="680" x2="340" y2="680"/></g>`;
-  s+=`<rect x="0" y="700" width="1200" height="100" fill="#7fae67"/>${[40,110,200,330,840,1110,1180].map((x,i)=>`<ellipse cx="${x}" cy="${712+i%2*6}" rx="${30+i%3*8}" ry="16" fill="#5f9150"/>`).join('')}`;
+  s+=`<rect x="-300" y="700" width="1500" height="100" fill="#7fae67"/>${[40,110,200,330,840,1110,1180].map((x,i)=>`<ellipse cx="${x}" cy="${712+i%2*6}" rx="${30+i%3*8}" ry="16" fill="#5f9150"/>`).join('')}`;
   // parking
   s+=`<rect x="30" y="760" width="360" height="34" fill="#5c636a"/>${[0,1,2,3,4,5].map(i=>`<line x1="${60+i*55}" y1="762" x2="${60+i*55}" y2="792" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`).join('')}`;
   const car=(x,y,c,flip)=>`<g transform="translate(${x} ${y})${flip?' scale(-1 1)':''}"><path d="M0 0 h44 l-4-10 h-10 l-8-8 h-14 l-6 8 h-2z" fill="${c}" transform="translate(0 -2)"/><rect x="0" y="-8" width="46" height="10" rx="3" fill="${c}"/><path d="M12 -18 h12 l7 8 h-23z" fill="#bfe1ee" transform="translate(0 0)"/><circle cx="10" cy="3" r="5" fill="#222"/><circle cx="36" cy="3" r="5" fill="#222"/></g>`;
   s+=[car(70,786,'#c92a2a'),car(126,786,'#e9ecef'),car(236,786,'#1c7ed6'),car(291,786,'#343a40')].join('');
+  // Belçika · D&R PARTS binası (sol, plaketlerin dışında)
+  {const bx=-80,bw=190,by=566,bb=756,star=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return (cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)}).join(' ');
+   let w='';for(let r=0;r<2;r++)for(let c=0;c<4;c++)w+=`<rect x="${bx+12+c*44}" y="${by+22+r*54}" width="30" height="34" rx="2" fill="url(#glass)" stroke="#6b5f50" stroke-width="2"/><line x1="${bx+27+c*44}" y1="${by+22+r*54}" x2="${bx+27+c*44}" y2="${by+56+r*54}" stroke="#6b5f50" stroke-width="1.5"/>`;
+   s+=`<g class="belb" id="be-b" tabindex="0" role="button" aria-label="Belçika · D&R PARTS binası"><ellipse cx="${bx+bw/2+8}" cy="${bb+3}" rx="${bw/2+24}" ry="6" fill="#000" opacity=".18"/>
+   <polygon points="${bx+bw},${by} ${bx+bw+16},${by-10} ${bx+bw+16},${bb-10} ${bx+bw},${bb}" fill="#8f8372"/><rect x="${bx}" y="${by}" width="${bw}" height="${bb-by}" fill="#d9cfbd"/><rect x="${bx}" y="${bb-14}" width="${bw}" height="14" fill="#a8604a"/>${w}
+   <rect x="${bx-4}" y="${by-8}" width="${bw+8}" height="10" fill="#8a7f70"/>
+   <rect x="${bx+16}" y="${bb-74}" width="44" height="60" fill="#24343f"/><line x1="${bx+38}" y1="${bb-74}" x2="${bx+38}" y2="${bb-14}" stroke="#9fb3c2" stroke-width="2"/><path d="M${bx+10} ${bb-74}h56l-6-12h-44z" fill="#c92a2a"/>
+   <rect x="${bx+112}" y="${bb-84}" width="66" height="70" fill="#9aa5ae"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${bx+112}" y1="${bb-80+i*10}" x2="${bx+178}" y2="${bb-80+i*10}" stroke="#7d8892" stroke-width="2"/>`).join('')}<text x="${bx+145}" y="${bb-90}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="8" fill="#14202b" letter-spacing="1">DEPO</text>
+   <line x1="${bx+22}" y1="${by-8}" x2="${bx+22}" y2="${by-100}" stroke="#868e96" stroke-width="3"/><line x1="${bx+bw-24}" y1="${by-8}" x2="${bx+bw-24}" y2="${by-100}" stroke="#868e96" stroke-width="3"/>
+   <g class="flg"><svg x="${bx+24}" y="${by-100}" width="40" height="27" viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#fdda24"/><rect x="2" width="1" height="2" fill="#ef3340"/></svg></g>
+   <g class="flg"><svg x="${bx+bw-22}" y="${by-100}" width="40" height="27" viewBox="0 0 30 20"><rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#e30a17"/><polygon points="${star(17.2,10,2.2,.9)}" fill="#fff"/></svg></g>
+   <rect x="${bx+10}" y="${by-70}" width="${bw-20}" height="52" rx="5" fill="#14202b" stroke="#ffd34d" stroke-width="1.5"/><line x1="${bx+40}" y1="${by-18}" x2="${bx+40}" y2="${by-8}" stroke="#14202b" stroke-width="4"/><line x1="${bx+bw-40}" y1="${by-18}" x2="${bx+bw-40}" y2="${by-8}" stroke="#14202b" stroke-width="4"/>
+   <text x="${bx+bw/2}" y="${by-47}" text-anchor="middle" font-family="Sora" font-weight="800" font-size="19" fill="#fff" letter-spacing="1.5">D&amp;R PARTS</text>
+   <image href="${LOGO.ew}" x="${bx+bw/2-46}" y="${by-40}" width="92" height="19" preserveAspectRatio="xMidYMid meet"/>
+   <text x="${bx+86}" y="${bb-4}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="8" fill="#fff" letter-spacing="1">BELÇİKA</text>
+   <rect class="fhl" x="${bx-6}" y="${by-112}" width="${bw+30}" height="${bb-by+114}"/></g>`}
   // flags + path
   s+=`<path d="M570 790 L560 826 H640 L630 790z" fill="#d9d4c7"/>${[0,1,2].map(i=>`<line x1="${470+i*18}" y1="700" x2="${470+i*18}" y2="790" stroke="#adb5bd" stroke-width="2"/><rect x="${471+i*18}" y="702" width="16" height="11" fill="${['#ff5a36','#fff','#14202b'][i]}"/>`).join('')}`;
   // tower body: top & side faces
@@ -487,11 +505,11 @@ function buildBuilding(){
    <g class="badge" id="bdf-f" style="display:none"><circle cx="1124" cy="560" r="11" fill="#ff5a36" stroke="#fff" stroke-width="2"/><text x="1124" y="564" text-anchor="middle"></text></g></g>`;
   // trees, lamps, road
   const tree=(x,y,sz=1)=>`<rect x="${x-3*sz}" y="${y-26*sz}" width="${6*sz}" height="${26*sz}" fill="#6b4a2e"/><circle cx="${x}" cy="${y-38*sz}" r="${20*sz}" fill="#3f8f52"/><circle cx="${x-12*sz}" cy="${y-30*sz}" r="${13*sz}" fill="#4fa463"/><circle cx="${x+12*sz}" cy="${y-30*sz}" r="${13*sz}" fill="#2f7a42"/>`;
-  s+=[tree(20,792,1.1),tree(404,792,.9),tree(820,792,1),tree(1190,792,.8)].join('');
+  s+=[tree(-140,792,1.1),tree(404,792,.9),tree(820,792,1),tree(1190,792,.8)].join('');
   s+=[330,560,660,1020].map(x=>`<line x1="${x}" y1="740" x2="${x}" y2="796" stroke="#495057" stroke-width="3"/><rect x="${x-7}" y="736" width="14" height="5" rx="2" fill="#495057"/><circle class="lamppost" cx="${x}" cy="742" r="5" fill="#ffe6a8" opacity="0"/>`).join('');
-  s+=`<rect x="0" y="794" width="1200" height="10" fill="#3f7a3a"/><rect x="0" y="804" width="1200" height="12" fill="#ced4da"/><rect x="0" y="816" width="1200" height="44" fill="#495057"/>${Array.from({length:20},(_,i)=>`<rect x="${i*64}" y="836" width="34" height="4" fill="#fff" opacity=".7"/>`).join('')}`;
+  s+=`<rect x="-300" y="794" width="1500" height="10" fill="#3f7a3a"/><rect x="-300" y="804" width="1500" height="12" fill="#ced4da"/><rect x="-300" y="816" width="1500" height="44" fill="#495057"/>${Array.from({length:24},(_,i)=>`<rect x="${i*64-300}" y="836" width="34" height="4" fill="#fff" opacity=".7"/>`).join('')}`;
   s+=`<g class="car">${car(0,846,'#f08c00')}</g><g class="car2">${car(0,830,'#e9ecef',true)}</g>`;
-  s+=`<rect id="nightveil" y="-300" width="1200" height="1160" fill="#0b1640" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>`;
+  s+=`<rect id="nightveil" x="-300" y="-300" width="1500" height="1160" fill="#0b1640" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>`;
   s+=`<g id="litlayer" pointer-events="none" opacity="0">${litSvg}</g>`;
   s+=plq;
   return s;
@@ -622,15 +640,16 @@ function renderLift(){
 }
 function showView(v){
   VIEW=v;const svg=$('map');
-  if(v==='bina'){svg.setAttribute('viewBox','130 -300 1070 1160');svg.innerHTML=buildBuilding();svg.setAttribute('aria-label','Carena Group binası')}
+  if(v==='bina'){svg.setAttribute('viewBox','-100 -270 1300 1130');svg.innerHTML=buildBuilding();svg.setAttribute('aria-label','Carena Group binası')}
   else{svg.setAttribute('viewBox','0 0 1200 760');svg.innerHTML=buildFloor(v);svg.setAttribute('aria-label',FLOORS.find(x=>x.id===v).name+' kat planı')}
   svg.classList.remove('fade');void svg.getBBox;requestAnimationFrame(()=>svg.classList.add('fade'));
   renderLift();updateLive();renderHome();snap();
 }
+function openBelcika(){try{if(window.parent&&window.parent!==window&&typeof window.parent.go==='function'){window.parent.go('belcika');return}}catch(e){}location.href='v2-belcika.html'}
 function bindMap(){
   const svg=$('map');
-  svg.addEventListener('click',e=>{const fl=e.target.closest('.floor');if(fl){showView(fl.dataset.f);return}const g=e.target.closest('.room');if(g)openDept(g.dataset.d)});
-  svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const fl=e.target.closest('.floor');const g=e.target.closest('.room');if(fl||g){e.preventDefault();fl?showView(fl.dataset.f):openDept(g.dataset.d)}});
+  svg.addEventListener('click',e=>{const bbd=e.target.closest('.belb');if(bbd){openBelcika();return}const fl=e.target.closest('.floor');if(fl){showView(fl.dataset.f);return}const g=e.target.closest('.room');if(g)openDept(g.dataset.d)});
+  svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest&&e.target.closest('.belb')){e.preventDefault();openBelcika();return}const fl=e.target.closest('.floor');const g=e.target.closest('.room');if(fl||g){e.preventDefault();fl?showView(fl.dataset.f):openDept(g.dataset.d)}});
   $('lift').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
   $('crumb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
 }
