@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Müşteriler</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--tx:#14213d;--mut:#6b7690;--bd:#e3e8f2;--pri:#1f5eff;--ok:#12a150;--bad:#d93a3a;--warn:#d98a0b;--sh:0 1px 3px rgba(15,27,61,.08)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px))}
+h2{margin:0}.mut{color:var(--mut)}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.k{background:var(--card);border-radius:14px;padding:12px 14px;border-left:4px solid var(--pri);box-shadow:var(--sh)}.k small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase}.k b{font-size:21px}
+.k.r{border-color:var(--bad)}.k.w{border-color:var(--warn)}.k.o{border-color:var(--ok)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.chip{flex:0 0 auto;border:1px solid var(--bd);background:#fff;border-radius:99px;padding:6px 13px;cursor:pointer;font:inherit;color:inherit}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+input,select,textarea{font:inherit;padding:9px;border:1px solid #ccd3e0;border-radius:9px;width:100%;background:#fff;color:var(--tx)}
+.b{border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;background:#e9edf6;color:var(--tx)}.b.p{background:var(--pri);color:#fff}.b.d{background:#fdeaea;color:var(--bad)}
+.d{background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--sh);cursor:pointer}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dh b{font-size:15px}
+.tg{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.mb{background:#fff;width:100%;max-width:620px;max-height:93vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+@media(min-width:700px){.md{align-items:center}.mb{border-radius:16px}}
+label{display:block;font-size:12px;color:var(--mut);margin-top:10px}label input,label select,label textarea{margin-top:3px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nt{border-left:3px solid var(--pri);padding:6px 10px;margin:8px 0;background:#f7f9fd;border-radius:0 8px 8px 0}.nt small{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid #eef1f6;text-align:left}th{color:var(--mut);font-weight:600}
+h4{margin:16px 0 4px}
+</style></head><body><main><div id="app"><p class="mut">Yükleniyor…</p></div></main><div id="mdl"></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES=['Aday','Görüşülüyor','Teklif verildi','Müşteri','Pasif'],SC={'Aday':'#6b7690','Görüşülüyor':'#1f5eff','Teklif verildi':'#d98a0b','Müşteri':'#12a150','Pasif':'#9aa3b5'};
+const KINDS=['Arama','Görüşme','WhatsApp','E-posta','Ziyaret','Diğer'];
+const TL=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(n||0);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fd=s=>s?s.split('-').reverse().join('.'):'—';
+const arr=v=>Array.isArray(v)?v.filter(Boolean):(v?Object.values(v).filter(Boolean):[]);
+const key=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const fk=n=>key(n).replace(/[.#$\[\]\/]/g,'_');
+let UR=null,D={tx:null,quotes:null,cust:null,meta:null,notes:null},fSt='',q='',sort='bakiye',openK=null;
+function build(){
+ const tx=arr(D.tx),qs=arr(D.quotes),cu=arr(D.cust),meta=D.meta||{},notes=D.notes||{},td=today(),M={};
+ const get=(n)=>{const k=key(n);if(!k)return null;return M[k]=M[k]||{k,key:fk(n),name:String(n).trim(),g:0,p:0,late:0,sales:[],pays:[],qs:[],cu:null,last:''}};
+ cu.forEach(c=>{const m=get(c.name);if(m)m.cu=c});
+ tx.filter(t=>t.sale).forEach(t=>{const m=get(t.cust||t.name);if(!m)return;const kal=(+t.amount||0)-(+t.col||0);m.sales.push(t);if(kal>0){m.g+=kal;if(t.due&&t.due<td)m.late+=kal}if((t.date||'')>m.last)m.last=t.date});
+ tx.filter(t=>t.type==='tahsilat'||t.type==='alis'||t.type==='odeme').forEach(t=>{const m=get(t.cust);if(!m)return;m.p+=(t.type==='odeme'?-1:1)*(+t.amount||0);m.pays.push(t)});
+ qs.forEach(x=>{const m=get(x.name);if(!m)return;m.qs.push(x);if((x.date||'')>m.last)m.last=x.date});
+ Object.keys(meta).forEach(k=>{if(!M[k]&&meta[k]&&meta[k].name)get(meta[k].name)});
+ return Object.values(M).map(m=>{const mt=meta[m.key]||{},nt=Object.values(notes[m.key]||{}).sort((a,b)=>(b.at||0)-(a.at||0));
+  m.mt=mt;m.nt=nt;m.bak=m.g-m.p;m.late=Math.max(0,m.late-m.p);m.stage=mt.asama||(m.sales.length?'Müşteri':m.qs.length?'Teklif verildi':'Aday');m.takip=mt.takip||'';
+  const act=nt[0]?new Date(nt[0].at).toISOString().slice(0,10):'';if(act>m.last)m.last=act;
+  m.accT=m.qs.filter(x=>x.status==='accepted').reduce((s,x)=>s+(+x.total||0),0);m.pen=m.qs.filter(x=>!x.status||x.status==='pending');return m})
+}
+function render(){
+ const all=build(),td=today();
+ const vis=all.filter(m=>(!fSt||m.stage===fSt)&&(!q||(m.name+' '+(m.mt.tel||'')+' '+(m.cu&&m.cu.contact||'')).toLowerCase().includes(q.toLowerCase())))
+  .sort((a,b)=>sort==='takip'?String(a.takip||'9').localeCompare(String(b.takip||'9')):sort==='ad'?a.name.localeCompare(b.name,'tr'):sort==='son'?String(b.last).localeCompare(String(a.last)):b.bak-a.bak);
+ const tk=all.filter(m=>m.takip&&m.takip<=td).length,acik=all.reduce((s,m)=>s+Math.max(0,m.bak),0);
+ $('#app').innerHTML=`<div class="top"><div><h2>👥 Müşteriler</h2><div class="mut">Müşteri kartı, görüşme notları ve takip</div></div><button class="b p" onclick="openNew()">＋ Müşteri ekle</button></div>
+ <div class="g"><div class="k"><small>Müşteri</small><b>${all.length}</b></div><div class="k w"><small>Açık alacak</small><b>${TL(acik)}</b></div><div class="k ${tk?'r':'o'}"><small>Takip gelen</small><b>${tk}</b></div><div class="k o"><small>Aktif müşteri</small><b>${all.filter(m=>m.stage==='Müşteri').length}</b></div></div>
+ <div class="chips"><button class="chip ${fSt?'':'on'}" onclick="fSt='';render()">Tümü</button>${STAGES.map(s=>`<button class="chip ${fSt===s?'on':''}" onclick="fSt='${s}';render()">${s} (${all.filter(m=>m.stage===s).length})</button>`).join('')}</div>
+ <div class="grid2" style="margin-bottom:12px"><input type="search" id="qs" placeholder="🔎 Müşteri ara" value="${esc(q)}" oninput="q=this.value;clearTimeout(window.__t);window.__t=setTimeout(()=>{render();const i=$('#qs');i.focus();i.setSelectionRange(99,99)},250)"><select onchange="sort=this.value;render()"><option value="bakiye" ${sort==='bakiye'?'selected':''}>Sırala: en yüksek bakiye</option><option value="takip" ${sort==='takip'?'selected':''}>Sırala: takip tarihi</option><option value="son" ${sort==='son'?'selected':''}>Sırala: son hareket</option><option value="ad" ${sort==='ad'?'selected':''}>Sırala: ad</option></select></div>
+ ${vis.length?vis.map(m=>{const tkG=m.takip&&m.takip<=td;return `<div class="d" data-k="${esc(m.k)}" onclick="openCard(this.dataset.k)"><div class="dh"><div><b>${esc(m.name)}</b><div class="mut">${m.sales.length} satış · ${m.qs.length} teklif${m.last?' · son hareket '+fd(m.last):''}</div></div><span class="tg" style="background:${SC[m.stage]}">${m.stage}</span></div><div class="row" style="justify-content:space-between;align-items:center"><span>${m.bak>0.5?`<b class="${m.late>0?'bad':'warn'}">${TL(m.bak)}</b> <span class="mut">alacak${m.late>0?' · vadesi geçen '+TL(m.late):''}</span>`:'<span class="mut">Açık bakiye yok</span>'}</span>${m.takip?`<span class="${tkG?'bad':'mut'}">📅 takip ${fd(m.takip)}</span>`:''}</div></div>`}).join(''):'<div class="d mut" style="cursor:default">Müşteri bulunamadı.</div>'}`}
+function openCard(k){
+ const m=build().find(x=>x.k===k);if(!m)return;openK=k;const mt=m.mt,c=m.cu||{};
+ const sl=[...m.sales].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8),ql=[...m.qs].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8);
+ const wa=(mt.tel||'').replace(/\D/g,'');
+ $('#mdl').innerHTML=`<div class="md" onclick="if(event.target===this)closeCard()"><div class="mb"><div class="dh"><h3 style="margin:0">${esc(m.name)}</h3><button class="b" onclick="closeCard()">✕</button></div>
+ <div class="g" style="margin-top:10px"><div class="k ${m.bak>0.5?'w':'o'}"><small>Bakiye</small><b>${TL(Math.max(0,m.bak))}</b></div><div class="k"><small>Kabul edilen teklif</small><b>${TL(m.accT)}</b></div></div>
+ <div class="row">${mt.tel?`<a class="b" style="text-decoration:none" href="tel:${esc(mt.tel)}">📞 Ara</a><a class="b" style="text-decoration:none" target="_blank" href="https://wa.me/${wa}">💬 WhatsApp</a>`:''}${mt.email?`<a class="b" style="text-decoration:none" href="mailto:${esc(mt.email)}">✉️ E-posta</a>`:''}${m.bak>0.5&&wa?`<a class="b" style="text-decoration:none" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent('Merhaba, '+m.name+' hesabınızda '+TL(m.bak)+' açık bakiye görünmektedir. Bilgilerinize sunar, ödeme planınızı paylaşmanızı rica ederiz. Carena Group')}">💸 Tahsilat mesajı</a>`:''}</div>
+ <h4>Kart bilgileri</h4>
+ <div class="grid2"><label>Aşama<select id="cs">${STAGES.map(s=>`<option ${m.stage===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Sonraki takip tarihi<input type="date" id="ct" value="${esc(mt.takip||'')}"></label>
+ <label>Telefon<input id="cp" inputmode="tel" value="${esc(mt.tel||'')}" placeholder="+90 5.. / +32 4.."></label><label>E-posta<input id="ce" type="email" value="${esc(mt.email||'')}"></label>
+ <label>Yetkili / iletişim<input id="cc" value="${esc(c.contact||'')}"></label><label>Vergi dairesi / no<input id="cv" value="${esc([c.taxoff,c.taxno].filter(Boolean).join(' / '))}" placeholder="Yakacık / 1234567890"></label></div>
+ <label>Adres<input id="ca" value="${esc(c.addr||'')}"></label>
+ <label>Özel not (iskonto, vade, ilişki…)<textarea id="cn" rows="2">${esc(mt.not||'')}</textarea></label>
+ <div class="row"><button class="b p" onclick="saveCard()">Kartı kaydet</button></div>
+ <h4>Görüşme notu ekle</h4>
+ <div class="grid2"><select id="nk">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select><input type="date" id="nd" value="${today()}"></div>
+ <textarea id="nt" rows="2" placeholder="Ne konuşuldu, ne söz verildi?" style="margin-top:8px"></textarea>
+ <div class="row"><button class="b p" onclick="addNote()">Notu ekle</button></div>
+ <div id="nl">${m.nt.map(n=>`<div class="nt"><small>${esc(n.kind||'')} · ${fd(n.date)}</small><div>${esc(n.text)}</div><a href="#" class="mut" data-n="${esc(n.id)}" onclick="delNote(this.dataset.n);return false" style="font-size:12px">sil</a></div>`).join('')||'<div class="mut">Henüz not yok.</div>'}</div>
+ <h4>Teklifler</h4>${ql.length?`<table>${ql.map(x=>`<tr><td>${esc(x.no||'')}</td><td>${fd(x.date)}</td><td>${x.status==='accepted'?'<span class="ok">Kabul</span>':x.status==='rejected'?'<span class="bad">Red</span>':'<span class="warn">Bekliyor</span>'}</td><td style="text-align:right">${esc(new Intl.NumberFormat('tr-TR',{style:'currency',currency:x.currency||'TRY'}).format(x.total||0))}</td></tr>`).join('')}</table>`:'<div class="mut">Teklif yok.</div>'}
+ <h4>Satışlar</h4>${sl.length?`<table>${sl.map(t=>{const kal=(+t.amount||0)-(+t.col||0);return `<tr><td>${esc(t.name||'')}</td><td>${fd(t.date)}</td><td>${kal>0?'<span class="warn">kalan '+TL(kal)+'</span>':'<span class="ok">ödendi</span>'}</td><td style="text-align:right">${TL(t.amount)}</td></tr>`}).join('')}</table>`:'<div class="mut">Satış yok.</div>'}
+ </div></div>`}
+function closeCard(){$('#mdl').innerHTML='';openK=null;render()}
+async function saveCard(){const k=openK,m=build().find(x=>x.k===k);if(!m)return;
+ const mt={name:m.name,asama:$('#cs').value,takip:$('#ct').value||null,tel:$('#cp').value.trim()||null,email:$('#ce').value.trim()||null,not:$('#cn').value.trim()||null};
+ try{await UR.child('crm/meta/'+m.key).set(mt);
+  const [vo,vn]=($('#cv').value.split('/').map(x=>x.trim())),c={contact:$('#cc').value.trim(),addr:$('#ca').value.trim(),taxoff:vn!==undefined?vo:'',taxno:vn!==undefined?vn:vo||''};
+  await UR.child('teklif/customers').transaction(v=>{const a=Array.isArray(v)?v.filter(Boolean):(v?Object.values(v).filter(Boolean):[]);const e=a.find(x=>key(x.name)===m.k);if(e)Object.assign(e,c);else a.push({id:'c'+Date.now(),name:m.name,pay:'',...c});a.sort((x,y)=>String(x.name).localeCompare(String(y.name),'tr'));return a});
+  closeCard()}catch(e){alert('Kaydedilemedi: '+(e.message||e))}}
+async function addNote(){const k=openK,t=$('#nt').value.trim();if(!t)return;const id='n'+Date.now().toString(36);
+ try{await UR.child('crm/notes/'+fk(k)+'/'+id).set({id,kind:$('#nk').value,date:$('#nd').value||today(),text:t,at:Date.now()});openCard(k)}catch(e){alert('Kaydedilemedi')}}
+async function delNote(id){const k=openK;if(!confirm('Not silinsin mi?'))return;await UR.child('crm/notes/'+fk(k)+'/'+id).remove();openCard(k)}
+function openNew(){$('#mdl').innerHTML=`<div class="md" onclick="if(event.target===this)closeCard()"><div class="mb"><h3 style="margin:0">Yeni müşteri</h3><label>Firma / kişi adı<input id="nn"></label><label>Telefon<input id="np" inputmode="tel"></label><div class="row"><button class="b p" onclick="saveNew()">Ekle</button><button class="b" onclick="closeCard()">Vazgeç</button></div></div></div>`}
+async function saveNew(){const n=$('#nn').value.trim();if(!n)return;if(build().some(m=>m.k===key(n))){alert('Bu müşteri zaten var.');return}
+ try{await UR.child('crm/meta/'+fk(n)).set({name:n,asama:'Aday',tel:$('#np').value.trim()||null});
+  await UR.child('teklif/customers').transaction(v=>{const a=Array.isArray(v)?v.filter(Boolean):(v?Object.values(v).filter(Boolean):[]);a.push({id:'c'+Date.now(),name:n,addr:'',taxno:'',taxoff:'',contact:'',pay:''});a.sort((x,y)=>String(x.name).localeCompare(String(y.name),'tr'));return a});
+  closeCard();setTimeout(()=>openCard(key(n)),300)}catch(e){alert('Kaydedilemedi')}}
+firebase.auth().onAuthStateChanged(u=>{if(!u){$('#app').innerHTML='<p>Oturum açık değil. <a href="v2.html">Giriş sayfası</a></p>';return}
+ UR=firebase.database().ref('users/'+u.uid);
+ [['tx','tx'],['quotes','teklif/quotes'],['cust','teklif/customers'],['meta','crm/meta'],['notes','crm/notes']].forEach(([k,p])=>UR.child(p).on('value',s=>{D[k]=s.val();if(!document.activeElement||document.activeElement.tagName!=='TEXTAREA'){if(openK){}else if(!$('.md'))render()}}))});
+</script></body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Evrak Arşivi</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--tx:#14213d;--mut:#6b7690;--bd:#e3e8f2;--pri:#1f5eff;--ok:#12a150;--bad:#d93a3a;--warn:#d98a0b;--sh:0 1px 3px rgba(15,27,61,.08)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px))}
+h2{margin:0}.mut{color:var(--mut)}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.k{background:var(--card);border-radius:14px;padding:12px 14px;border-left:4px solid var(--pri);box-shadow:var(--sh)}.k small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase}.k b{font-size:22px}
+.k.r{border-color:var(--bad)}.k.w{border-color:var(--warn)}.k.o{border-color:var(--ok)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.chip{flex:0 0 auto;border:1px solid var(--bd);background:#fff;border-radius:99px;padding:6px 13px;cursor:pointer;font:inherit;color:inherit}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+input,select,textarea{font:inherit;padding:9px;border:1px solid #ccd3e0;border-radius:9px;width:100%;background:#fff}
+.b{border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;background:#e9edf6;color:var(--tx)}.b.p{background:var(--pri);color:#fff}.b.d{background:#fdeaea;color:var(--bad)}
+.d{background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--sh)}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dh b{font-size:15px}
+.tg{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.mb{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+@media(min-width:700px){.md{align-items:center}.mb{border-radius:16px}}
+label{display:block;font-size:12px;color:var(--mut);margin-top:10px}label input,label select,label textarea{margin-top:3px;color:var(--tx);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body><main><div id="app"><p class="mut">Yükleniyor…</p></div></main><div id="mdl"></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBL5RCK1QBNVkD8WUQq23hPoRLIO3QtDKk",authDomain:"gider-takip-1993e.firebaseapp.com",databaseURL:"https://gider-takip-1993e-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gider-takip-1993e",appId:"1:564205764303:web:99f2315fa37c1df92c81ba"});
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COMP=['Carena Group','Carenaparts','Enacore','OtoBakımEvi','Belçika','Şahsi'];
+const CATS=['Şirket belgesi','Sözleşme','Ruhsat / İzin','Sertifika (CE, ISO…)','MSDS / Test raporu','Vergi / SGK','Sigorta','Araç','Diğer'];
+let base=null,UR=null,Dm={},fComp='',fCat='',q='',edit=null;
+const arr=o=>Object.entries(o||{}).map(([id,v])=>({...v,id})).filter(v=>v&&v.baslik);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const left=x=>{if(!x.bitis)return null;return Math.round((Date.parse(x.bitis+'T00:00:00')-Date.parse(today()+'T00:00:00'))/864e5)};
+const st=x=>{const l=left(x),w=+x.uyari||30;if(l===null)return{t:'Süresiz',c:'#6b7690',k:3};if(l<0)return{t:Math.abs(l)+' gün geçti',c:'#d93a3a',k:0};if(l<=w)return{t:l===0?'Bugün doluyor':l+' gün kaldı',c:'#d98a0b',k:1};return{t:l+' gün kaldı',c:'#12a150',k:2}};
+const fd=s=>s?s.split('-').reverse().join('.'):'—';
+function render(){
+ const all=arr(Dm),vis=all.filter(x=>(!fComp||x.sirket===fComp)&&(!fCat||x.kategori===fCat)&&(!q||(x.baslik+' '+(x.not||'')+' '+(x.dosyaAd||'')).toLowerCase().includes(q.toLowerCase())))
+  .sort((a,b)=>st(a).k-st(b).k||String(a.bitis||'9').localeCompare(String(b.bitis||'9')));
+ const gec=all.filter(x=>st(x).k===0).length,yak=all.filter(x=>st(x).k===1).length;
+ $('#app').innerHTML=`<div class="top"><div><h2>🗂️ Evrak Arşivi</h2><div class="mut">Belgeler, sözleşmeler, sertifikalar ve süre takibi</div></div><button class="b p" onclick="openForm()">＋ Belge ekle</button></div>
+ <div class="g"><div class="k"><small>Toplam belge</small><b>${all.length}</b></div><div class="k r"><small>Süresi geçen</small><b>${gec}</b></div><div class="k w"><small>Yakında dolacak</small><b>${yak}</b></div><div class="k o"><small>Geçerli / süresiz</small><b>${all.length-gec-yak}</b></div></div>
+ <div class="chips"><button class="chip ${fComp?'':'on'}" onclick="fComp='';render()">Tüm şirketler</button>${COMP.map(c=>`<button class="chip ${fComp===c?'on':''}" onclick="fComp='${c}';render()">${c}</button>`).join('')}</div>
+ <div class="grid2" style="margin-bottom:12px"><select onchange="fCat=this.value;render()"><option value="">Tüm kategoriler</option>${CATS.map(c=>`<option ${fCat===c?'selected':''}>${c}</option>`).join('')}</select><input type="search" placeholder="🔎 Belge ara" value="${esc(q)}" oninput="q=this.value;clearTimeout(window.__t);window.__t=setTimeout(()=>{render();const i=document.querySelector('input[type=search]');i.focus();i.setSelectionRange(99,99)},250)"></div>
+ ${vis.length?vis.map(x=>{const s=st(x);return `<div class="d"><div class="dh"><div><b>${esc(x.baslik)}</b><div class="mut">${esc(x.sirket||'')} · ${esc(x.kategori||'')}${x.bitis?' · bitiş '+fd(x.bitis):''}</div></div><span class="tg" style="background:${s.c}">${s.t}</span></div>${x.not?`<div class="mut" style="margin-top:6px">${esc(x.not)}</div>`:''}<div class="row">${x.dosyaAd?`<button class="b" onclick="openFile('${x.id}')">📎 ${esc(x.dosyaAd)}</button>`:''}<button class="b" onclick="openForm('${x.id}')">✎ Düzenle</button><button class="b d" onclick="del('${x.id}')">Sil</button></div></div>`}).join(''):`<div class="d mut">${all.length?'Bu filtreyle belge yok.':'Henüz belge yok. “Belge ekle” ile ilk belgeni (ör. ticaret sicil, imza sirküleri, CE belgesi, MSDS) ekle.'}</div>`}`;
+}
+function openForm(id){
+ const x=id?Dm[id]:{};edit={id:id||null,file:null,rm:false};
+ $('#mdl').innerHTML=`<div class="md" onclick="if(event.target===this)closeForm()"><div class="mb"><h3 style="margin:0">${id?'Belgeyi düzenle':'Yeni belge'}</h3>
+ <label>Belge adı<input id="fb" value="${esc(x.baslik||'')}" placeholder="Örn. Ticaret Sicil Gazetesi, Enacore MSDS, Kira sözleşmesi"></label>
+ <div class="grid2"><label>Şirket<select id="fs">${COMP.map(c=>`<option ${x.sirket===c?'selected':''}>${c}</option>`).join('')}</select></label><label>Kategori<select id="fk">${CATS.map(c=>`<option ${x.kategori===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
+ <div class="grid2"><label>Bitiş tarihi (süresizse boş)<input type="date" id="ft" value="${esc(x.bitis||'')}"></label><label>Kaç gün önce uyarılsın<input id="fu" inputmode="numeric" value="${esc(x.uyari||30)}"></label></div>
+ <label>Not<textarea id="fn" rows="2">${esc(x.not||'')}</textarea></label>
+ <label>Dosya (PDF veya fotoğraf, en fazla ~1 MB)<input type="file" id="ff" accept="image/*,application/pdf" onchange="pick(this)"></label><div id="fi" class="mut">${x.dosyaAd?'Mevcut: '+esc(x.dosyaAd)+' <a href="#" onclick="edit.rm=true;this.parentNode.textContent=\'Dosya kaldırılacak\';return false">kaldır</a>':''}</div>
+ <div class="row"><button class="b p" onclick="save()">Kaydet</button><button class="b" onclick="closeForm()">Vazgeç</button></div></div></div>`}
+function closeForm(){$('#mdl').innerHTML='';edit=null;render()}
+const rd=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+async function pick(el){const f=el.files[0];if(!f)return;const i=$('#fi');i.textContent='Hazırlanıyor…';
+ try{let data;if(f.type.startsWith('image/')){const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',.8)}
+ else{if(f.size>1000*1024){i.textContent='PDF 1 MB\'ı geçiyor; sıkıştırıp tekrar deneyin.';el.value='';return}data=await rd(f)}
+ if(data.length>1.4e6){i.textContent='Dosya çok büyük.';el.value='';return}edit.file={ad:f.name,data};i.textContent='Hazır: '+f.name+' ('+Math.round(data.length*.75/1024)+' KB)'}catch(e){i.textContent='Dosya okunamadı.'}}
+async function save(){const b=$('#fb').value.trim();if(!b){alert('Belge adı gerekli');return}
+ const id=edit.id||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),o={baslik:b,sirket:$('#fs').value,kategori:$('#fk').value,bitis:$('#ft').value||null,uyari:Math.max(0,parseInt($('#fu').value)||30),not:$('#fn').value.trim()||null,dosyaAd:(Dm[id]||{}).dosyaAd||null,at:(Dm[id]||{}).at||Date.now()};
+ try{if(edit.file){await UR.child('evrakDosya/'+id).set(edit.file.data);o.dosyaAd=edit.file.ad}else if(edit.rm){await UR.child('evrakDosya/'+id).remove();o.dosyaAd=null}
+ await base.child(id).set(o);closeForm()}catch(e){alert('Kaydedilemedi: '+(e.message||e))}}
+async function openFile(id){try{const d=(await UR.child('evrakDosya/'+id).get()).val();if(!d){alert('Dosya bulunamadı');return}const a=document.createElement('a');a.href=d;a.download=Dm[id].dosyaAd||'belge';a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){alert('Açılamadı')}}
+async function del(id){if(!confirm('Bu belge silinsin mi?'))return;await UR.child('evrakDosya/'+id).remove().catch(()=>{});await base.child(id).remove()}
+firebase.auth().onAuthStateChanged(u=>{if(!u){$('#app').innerHTML='<p>Oturum açık değil. <a href="v2.html">Giriş sayfası</a></p>';return}
+ UR=firebase.database().ref('users/'+u.uid);base=UR.child('evrak');base.on('value',s=>{Dm=s.val()||{};if(!edit)render()})});
+</script></body></html>
